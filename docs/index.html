@@ -520,7 +520,7 @@ CHECK parts: 6070</code></pre>
 <tr><td>Skill</td><td>3</td><td>&ndash;</td><td>1</td><td>1</td><td>1</td><td><code>asd-ste100</code> (sessions 1, 3), <code>grilling</code> (sessions 1, 4), <code>handoff-after-clear</code> (session 1; the user also typed <code>/handoff-after-clear</code> in session 4), <code>dev-journey</code> (session 5, for this document).</td></tr>
 <tr><td>WebSearch</td><td>2</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>The UK nationally described space standard, and Approved Document B (escape from floors above 7.5 m).</td></tr>
 <tr><td>Higgsfield MCP</td><td>&ndash;</td><td>&ndash;</td><td>17</td><td>&ndash;</td><td>&ndash;</td><td>Balance, 3 price estimates, one batch of 4 images, one upload of the shape guide, one image. The only paid calls of the project.</td></tr>
-<tr><td>fal MCP</td><td>&ndash;</td><td>&ndash;</td><td>3</td><td>&ndash;</td><td>&ndash;</td><td>Model search, price and schema for the edit model. No image was made with fal.</td></tr>
+<tr><td>fal MCP</td><td>&ndash;</td><td>&ndash;</td><td>3</td><td>&ndash;</td><td>&ndash;</td><td>Model search, price and schema for the edit model. The session made zero images with fal.</td></tr>
 <tr><td>SendUserFile</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>2</td><td>4</td><td>Sent stills, test sheets and MP4 files to the user. One send failed on the size limit.</td></tr>
 <tr><td>AskUserQuestion</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>2</td><td>The publishing questions: visibility, contents, walk version 2, journey format, Pages source.</td></tr>
 </table></div>
@@ -628,7 +628,7 @@ A wrong conclusion was near each time: &ldquo;the render is dead, start it again
 <tr><td>The sheet can be read without the brief</td><td>A separate agent read only the PNG (session 1). It matched all widths, heights, levels and the 12 written room sizes. The corrected sheet was checked only by the script's room checks and by the agent's own views.</td></tr>
 <tr><td>Floor 4 holds 3 bedrooms</td><td>A script laid out floor 4 and computed the areas: each child's room 4.5 x 2.9 m (13.0 m&sup2;), parents 2.8 x 4.6 m (12.9 m&sup2;), against 11.5 m&sup2; for a double bedroom in the UK space standard.</td></tr>
 <tr><td>The model matches the sheet</td><td><code>CHECK</code> lines in every build (floor widths and levels within 0.01 m), riser asserts, and a side-by-side picture of each plan and its cut (<code>pair1.png</code> to <code>pair5.png</code>), which the user accepted in session 2.</td></tr>
-<tr><td>No door collides</td><td><code>doorcheck.py</code> on the saved <code>pagoda.blend</code>: 256 door parts, 0 hits.</td></tr>
+<tr><td>Doors are clear of other parts</td><td><code>doorcheck.py</code> on the saved <code>pagoda.blend</code>: 256 door parts, 0 hits.</td></tr>
 <tr><td>The film camera is clear except in the rises</td><td>The path check in <code>film.py</code> (item 13 in section 6), then a dark-frame scan of all 888 frames and a sheet of the neighbour frames of each black frame.</td></tr>
 <tr><td>The films are complete</td><td><code>ffprobe</code> frame counts: <code>pagoda_film.mp4</code> 888 of 888, 37.000000 s; <code>pagoda_walk_v1.mp4</code> 2718 of 2718, 113.250000 s. Folder counts: no 0-byte frame.</td></tr>
 <tr><td>The sound level</td><td>ffmpeg <code>volumedetect</code>: <code>mean_volume: -17.4 dB</code>, <code>max_volume: -2.2 dB</code>.</td></tr>
@@ -641,7 +641,7 @@ A wrong conclusion was near each time: &ldquo;the render is dead, start it again
 <ul>
 <li>No separate agent and no review skill checked the finished house or the films.</li>
 <li><code>watch.py</code> was edited after the interiors and only syntax-checked. It was not run again.</li>
-<li>The sloped stair rails were checked on 2 pictures only. No script checks them for overlap.</li>
+<li>The sloped stair rails were checked on 2 pictures only, and a script does not check them for overlap.</li>
 <li><code>HANDOFF.md</code> says the user has not seen the 3 milestone 2 fixes (the 0.8 m door, the floor 5 landing rail, the sloped rails).</li>
 <li>The number of stills: the session 5 report says 17. The folder holds 16 current stills (<code>south</code>, <code>hero</code>, <code>vista</code>, <code>eave</code>, <code>tea</code>, <code>tea_east</code>, <code>living</code>, <code>floor1</code> to <code>floor4</code>, <code>floor1_cut</code> to <code>floor5_cut</code>), and the 17th PNG file is the stale <code>hero_screens_wall.png</code> from 2026-11-29 22:27.</li>
 <li>The &ldquo;90 m&sup2;&rdquo; space figure and the fire rule came from memory and from secondary summaries, not from the current official texts.</li>
