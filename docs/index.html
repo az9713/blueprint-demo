@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Pagoda House Journey</title>
+<meta name="description" content="Development journey of the pagoda house: how Claude Code, the Blueprint method, headless Blender and ffmpeg made two films from one drawn sheet.">
+<style>
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --text: #e2e8f0;
+  --text-2: #cbd5e1;
+  --muted: #94a3b8;
+  --accent: #fb923c;
+  --accent-2: #2dd4bf;
+  --border: #334155;
+  --border-2: #1e293b;
+  --code-bg: #0b1222;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text-2);
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+main { max-width: 900px; margin: 0 auto; padding: 24px 16px 80px; }
+h1, h2, h3, h4 { color: var(--text); line-height: 1.25; }
+h1 { font-size: 2rem; margin: 0.4em 0 0.3em; }
+h2 { font-size: 1.45rem; margin: 2.4em 0 0.6em; padding-top: 0.6em; border-top: 1px solid var(--border); }
+h3 { font-size: 1.12rem; margin: 1.8em 0 0.5em; color: var(--accent); }
+h4 { font-size: 1rem; margin: 1.4em 0 0.4em; }
+p, li { color: var(--text-2); }
+a { color: var(--accent-2); text-decoration: underline; text-underline-offset: 2px; }
+a:hover { color: var(--accent); }
+strong { color: var(--text); }
+code, kbd, pre {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 0.86em;
+}
+code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.05em 0.35em; color: var(--text); overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; overflow-x: auto; color: var(--text); line-height: 1.5; }
+pre code { background: none; border: 0; padding: 0; overflow-wrap: normal; }
+blockquote { margin: 1em 0; padding: 10px 16px; border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 8px 8px 0; color: var(--text); }
+blockquote p { color: var(--text); margin: 0.3em 0; }
+.lede { font-size: 1.08rem; color: var(--text); }
+.meta { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin: 18px 0; }
+.meta dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+.meta dt { color: var(--muted); font-weight: 600; }
+.meta dd { margin: 0; color: var(--text-2); }
+@media (max-width: 600px) { .meta dl { grid-template-columns: 1fr; } .meta dd { margin-bottom: 8px; } }
+nav.toc { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 18px; margin: 20px 0; }
+nav.toc ol { margin: 0.3em 0; padding-left: 1.4em; }
+nav.toc li { margin: 2px 0; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
+.note { border-left: 3px solid var(--accent-2); }
+.warn { border-left: 3px solid var(--accent); }
+.rule { background: var(--card); border: 1px dashed var(--accent); border-radius: 8px; padding: 8px 14px; color: var(--text); margin: 14px 0; font-weight: 600; }
+.rule::before { content: "Rule learned: "; color: var(--accent); }
+.tbl { overflow-x: auto; margin: 14px 0; border: 1px solid var(--border); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+th { background: var(--card); color: var(--text); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td { color: var(--text-2); }
+figure { margin: 20px 0; }
+figure img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); background: var(--card); }
+figcaption { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid2 figure { margin: 0; }
+@media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+.diagram { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin: 18px 0; }
+.diagram svg { display: block; width: 100%; min-width: 720px; height: auto; }
+ol.issues > li { margin: 0 0 1em; }
+ol.issues > li > strong:first-child { color: var(--text); }
+.pill { display: inline-block; font-size: 0.75rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); margin-left: 4px; vertical-align: 1px; }
+.pill.h { border-color: var(--accent); color: var(--accent); }
+.pill.m { border-color: var(--accent-2); color: var(--accent-2); }
+footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+<p style="color:var(--muted);margin:0">Development journey &middot; 5 Claude Code sessions &middot; 2026-11-29 to 2026-11-30</p>
+<h1>The pagoda house: from a drawn sheet to two films</h1>
+<p class="lede">This document tells how an AI coding agent designed a 5-floor house with the user, drew its plans with code, built it in Blender with the Blueprint method, and made two films with ffmpeg. It includes the failures, with the exact error text.</p>
+
+<div class="meta">
+<dl>
+<dt>Dates</dt><dd>2026-11-29 17:09 to 2026-11-30 about 11:58, local time (UTC&minus;8). All times in this document are local time.</dd>
+<dt>Deliverables</dt><dd><a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_film.mp4">pagoda_film.mp4</a> (37.0 s, 888 frames, with sound) and <a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_walk_v1.mp4">pagoda_walk_v1.mp4</a> (113.25 s, 2718 frames, no sound), in the repository <a href="https://github.com/az9713/blueprint-demo">az9713/blueprint-demo</a>.</dd>
+<dt>First brief</dt><dd>&ldquo;i want to try output blueprint but i do not have a blueprint to start with. can you help me create a blueprint artifact for &quot;blueprint&quot;&rdquo; (the user, 2026-11-29 17:16, verbatim).</dd>
+<dt>Method</dt><dd><a href="https://github.com/Nyxera0x/blueprint">Nyxera0x/blueprint</a>, commit <code>2d3463e</code> (2026-11-24), MIT licence. A copy of its method file is <code>pagoda_blender/SKILL.md</code>.</dd>
+<dt>Inspiration</dt><dd>The Chase AI video <a href="https://www.youtube.com/watch?v=N-vO8lhdxS4">&ldquo;10 GitHub repos that turn Claude into a design god&rdquo;</a>. Blueprint is pick 10, at 9:26.</dd>
+<dt>Agent</dt><dd>Claude Code v2.1.332. Sessions 1 to 4: model <code>claude-sonnet-5-5</code>, high effort (the screen banner shows &ldquo;Sonnet 5.5 with high effort&rdquo;). Session 5: <code>claude-opus-5-5</code>, high effort, set with <code>/model opus</code> and <code>/effort high</code>.</dd>
+<dt>Still open</dt><dd>Walk film version 2 (200.8 s, 4818 frames) was rendering when this document was written. It is not in the first push. It will be added later.</dd>
+</dl>
+</div>
+
+<nav class="toc" aria-label="Contents">
+<strong>Contents</strong>
+<ol>
+<li><a href="#brief">The brief: what the user asked for</a></li>
+<li><a href="#sessions">Five sessions, the sources, and the starting state</a></li>
+<li><a href="#decisions">Design decisions, with the options that lost</a></li>
+<li><a href="#pipeline">The pipeline: how Claude Code, Blueprint, Blender and ffmpeg made the films</a></li>
+<li><a href="#tools">Tools, skills and agents used</a></li>
+<li><a href="#wrong">What went wrong, and the fixes</a></li>
+<li><a href="#verify">Verification</a></li>
+<li><a href="#costs">Costs and limits</a></li>
+<li><a href="#stand">Where things stand</a></li>
+</ol>
+</nav>
+</header>
+
+<!-- ============================================================ 1 -->
+<h2 id="brief">1. The brief: what the user asked for</h2>
+
+<p>The project started from 3 files in one folder: a transcript of a YouTube video, a saved web page about it, and a <code>README.txt</code> with 2 links. The links are the video and the Blueprint repository. The video presents 10 design repositories for Claude Code. About Blueprint, the narrator says (auto captions, quoted as written, &ldquo;clawed code&rdquo; is Claude Code):</p>
+<blockquote><p>&ldquo;The idea is we give clawed code essentially a blueprint of some sort of house and then it creates that inside of Blender and you can actually walk around through it.&rdquo;</p></blockquote>
+
+<p>The user wanted to try Blueprint but had no plan to give it. These are the user messages that set the work, in order. Each quote is verbatim, with the original spelling.</p>
+
+<div class="tbl"><table>
+<tr><th>Time</th><th>User message</th><th>Effect</th></tr>
+<tr><td>11-29 17:16</td><td>&ldquo;i want to try output blueprint but i do not have a blueprint to start with. can you help me create a blueprint artifact for &quot;blueprint&quot;&rdquo;</td><td>Start. The agent began to clone the repository, and the user stopped it.</td></tr>
+<tr><td>11-29 17:16</td><td>&ldquo;dont do it yet. tell me how you can do it and what inputs you need from me&rdquo;</td><td>The agent listed 4 ways to make a drawing and the inputs it needed.</td></tr>
+<tr><td>11-29 17:27</td><td>&ldquo;grill me with the type of building that i want a blueprint.&rdquo;</td><td>The <code>grilling</code> skill: 22 design questions, one at a time.</td></tr>
+<tr><td>11-29 22:38</td><td>&ldquo;B, then start step 3 with the tea room. from now on, go with your recommendations and use the blueprint skill to finish the 3D building. work autonomously complete the project.&rdquo;</td><td>The standing order. After it, the agent took its own recommendation for each design question and listed the choices in its reports.</td></tr>
+<tr><td>11-30 02:10</td><td>&ldquo;create another version to follow walk up the central stairs and have a 360 degree look around of each floor.&rdquo;</td><td>Walk film version 1 (<code>walk.py</code>).</td></tr>
+<tr><td>11-30 09:59</td><td>&ldquo;the 360 degree rotating / orbit is a little too fast and dizzing. slow it down. also, i want the entry from OUTSIDE of the building.&rdquo;</td><td>Walk film version 2.</td></tr>
+<tr><td>11-30 11:53</td><td>&ldquo;commit and push the film that we have to github.com/az9713/blueprint-demo. create a README.md. mention the YouTube as reference. mention the blueprint repo as reference. use /dev-journey skill to write a development journey. give details how claude-code, blueprint skill, blender and ffmpeg worked together to create the video(s). use gh cli. AMIAQ&rdquo;</td><td>This document. &ldquo;AMIAQ&rdquo; is the user's term for &ldquo;ask me if any question&rdquo;: ask first, then work.</td></tr>
+</table></div>
+<p>The JSONL transcript puts the walk request at 02:10. <code>HANDOFF.md</code> says 02:30 and version 2 &ldquo;about 09:30&rdquo;. This document uses the transcript times.</p>
+
+<h3>How the agent read the first brief</h3>
+<p>&ldquo;Blueprint artifact&rdquo; had 2 possible meanings: a claude.ai Artifact page, or an input file for the Blueprint repository. The agent chose the second and said why: &ldquo;Blueprint needs an image on your disk, so a claude.ai Artifact page cannot be the input.&rdquo; It offered 4 ways to make the drawing. It recommended a drawing made by code, because code gives exact dimensions at no cost. An image model costs credits, and its dimension labels &ldquo;can come out wrong&rdquo;.</p>
+
+<h3>Rules that shaped the work but do not show in the films</h3>
+<ul>
+<li><strong>Writing style.</strong> The user requires ASD-STE100 Simplified Technical English in every reply. The <code>asd-ste100</code> skill was loaded in sessions 1 and 3. All reports and this document follow it.</li>
+<li><strong>One question at a time.</strong> The user said &ldquo;one question at a time&rdquo; at 17:32 and &ldquo;one issue at a time&rdquo; at 19:55 and 20:21. The agent saved this as a memory file, <code>one-issue-at-a-time.md</code>.</li>
+<li><strong>Paid calls need an approved price first.</strong> Image, video and music services cost credits. The agent showed each price and waited for approval. For this reason the film has no music track: ElevenLabs music costs credits, and <code>tools/music.py</code> was changed so that it cannot make that call.</li>
+<li><strong>Never kill a process by name.</strong> This rule is in the user's global instructions. It mattered 3 times, when Claude Code stopped a render wrapper for low memory (see <a href="#wrong">section 6</a>). The agent waited on the Blender process ID that it knew, and it stopped only an <code>nvidia-smi</code> process ID that its own script had started.</li>
+<li><strong>Smallest change.</strong> The user's global instructions ask for the smallest change that works and no extra files. The agent named <code>watch.py</code> as &ldquo;an extra file against your smallest-change rule&rdquo; and offered to delete it.</li>
+<li><strong>Context warnings.</strong> A hook of the user printed &ldquo;Coach&rdquo; notes when a session became large, for example &ldquo;this session is at ~289k context tokens&rdquo; in session 1. Each session ended with a <code>HANDOFF.md</code> update and <code>/clear</code>.</li>
+</ul>
+
+<!-- ============================================================ 2 -->
+<h2 id="sessions">2. Five sessions, the sources, and the starting state</h2>
+
+<h3>The sessions</h3>
+<div class="tbl"><table>
+<tr><th>#</th><th>Session (transcript id)</th><th>Local time</th><th>Model</th><th>Main work</th></tr>
+<tr><td>1</td><td><code>fa5232aa</code></td><td>11-29 17:09&ndash;19:11</td><td>Sonnet 5.5</td><td>Read the sources. Design interview (22 questions). <code>draw_pagoda.py</code>, the sheet, <code>pagoda-brief.md</code>. Blind check by a separate agent. Milestone 1: the clay shell in Blender.</td></tr>
+<tr><td>2</td><td><code>62a6f93a</code></td><td>11-29 19:21&ndash;20:03</td><td>Sonnet 5.5</td><td>Milestone 2: partitions, doors, stair, guard rails, block furniture (586 parts). A live Blender window (<code>watch.py</code>). The user accepted the floors and chose 3 fixes.</td></tr>
+<tr><td>3</td><td><code>7f61a419</code></td><td>11-29 20:04&ndash;21:39</td><td>Sonnet 5.5</td><td>The 3 fixes (680 parts). 4 look reference images from Higgsfield, then a fifth to replace a wrong one. The orientation check.</td></tr>
+<tr><td>4</td><td><code>3621b3e6</code></td><td>11-29 21:46&ndash;11-30 01:46</td><td>Sonnet 5.5</td><td>Milestone 3: shingle roofs, screens, glass, textures (1359 parts). Then, autonomous: all interiors, the setting, <code>film.py</code>, <code>score.py</code>, <code>hud.py</code>. The 888-frame film render started at 23:33.</td></tr>
+<tr><td>5</td><td><code>b41cbc6d</code></td><td>11-30 01:48&ndash;still running</td><td>Opus 5.5</td><td>Finish the film: counter, sound, MP4, stills, checks. Walk film version 1 (<code>walk.py</code>). Walk film version 2. The push request and this document.</td></tr>
+</table></div>
+
+<h3>Where this document comes from</h3>
+<p>The document is reconstructed from saved records. The working agent of session 5 did not write it: a separate agent wrote it from these sources.</p>
+<ul>
+<li><strong>Terminal captures.</strong> The files <code>.ignore/cc1_blueprint.txt</code>, <code>cc2</code>, <code>cc3</code> and <code>cc5</code> are copies of the terminal screen. Each capture holds the full scrollback, so each one repeats the earlier sessions. <code>cc1</code> (saved 19:21) holds session 1. <code>cc2</code> (20:04) holds sessions 1&ndash;2. <code>cc3</code> (21:45) holds sessions 1&ndash;3. <code>cc5</code> (01:48) holds sessions 1&ndash;4. There is no <code>cc4</code> file. The captures show user messages, reports and short tool summaries, but they cut long tool output (&ldquo;ctrl+o to expand&rdquo;).</li>
+<li><strong>Session transcripts.</strong> The JSONL files of the 5 sessions give exact timestamps, tool inputs, error text and the models. Session 5 has no terminal capture. Its story here comes only from its JSONL file, including the summary that Claude Code wrote when it compacted the session at 04:12.</li>
+<li><strong>Project files.</strong> <code>HANDOFF.md</code> (the verified numbers), <code>pagoda-brief.md</code> (the design record up to 18:49 on 11-29), the code, and the pictures.</li>
+<li><strong>Local records.</strong> <code>HANDOFF.md</code>, the terminal captures, the session transcripts and the memory files stay on the user's computer. They are not in the repository.</li>
+<li><strong>Not available.</strong> The advisor's replies are stored encrypted in the JSONL files. This document reports only what the agent did after an advisor call, not what the advisor said.</li>
+</ul>
+<p>Paths in this document are relative to the project folder. <code>&lt;scratchpad&gt;</code> means the session's temporary folder under the user's <code>AppData\Local\Temp\claude\</code>.</p>
+
+<h3>The computer at minute zero</h3>
+<p>The agent probed the machine in session 1 before it promised anything. It found:</p>
+<ul>
+<li>Windows 11, an NVIDIA GeForce RTX 3050 Laptop GPU with 4096 MiB of graphics memory (2620 MiB free at the check), and 32436 MB of system memory.</li>
+<li>Blender 5.3.0 at <code>C:\Program Files\Blender Foundation\Blender 5.3\blender.exe</code>. It is not on <code>PATH</code>, so the <code>blender</code> command fails. <code>PATH</code> also names an old <code>blender-5.2.1-windows-x64</code> folder that has no <code>blender.exe</code>. Blueprint was tested on Blender 5.2.</li>
+<li>A Blender probe returned <code>PROBE 5.3.0 [('NVIDIA GeForce RTX 3050 Laptop GPU', 'CUDA'), ...]</code> and found OptiX. Each Blender run also prints <code>WARNING HIPEW initialization failed: Error opening HIP dynamic library</code>. That warning is for AMD cards and has no effect here.</li>
+<li>FFmpeg, Python 3.13.5, Pillow, opencv-python and numpy were present. <code>ELEVENLABS_API_KEY</code> was not set.</li>
+<li>Blueprint was not installed. Its install command is <code>npx skills add Nyxera0x/blueprint -g -a claude-code</code>.</li>
+</ul>
+<p>The Blueprint method file says that 8 GB of graphics memory is enough with its memory steps. This card has half of that. The agent named this as the main risk in each early report. In the end, the film render peaked at 2926 MiB.</p>
+
+<h3>Blueprint was copied, not installed</h3>
+<p>The agent cloned the Blueprint repository into the scratchpad (commit <code>2d3463e</code>). It did not run the install command, because that &ldquo;adds third-party code to your computer, and I have read only part of it.&rdquo; Instead it copied 3 things into <code>pagoda_blender/</code>: the kit <code>bkit.py</code> (720 lines), the method file <code>SKILL.md</code>, and <code>LICENSE</code>. In session 4 it copied more: <code>film.py</code>, <code>hud.py</code>, <code>score.py</code>, <code>run_sfx.py</code>, the <code>sfx/</code> sound package, <code>tools/music.py</code> and <code>fetch_assets.py</code>. Each one was then adapted for the pagoda. So &ldquo;use the blueprint skill&rdquo; meant: follow <code>pagoda_blender/SKILL.md</code> as a document, and build on its code.</p>
+
+<h3>How a session started</h3>
+<p>Each new session began with <code>/clear</code> and then <code>@HANDOFF.md</code>. That file held the current state, the verified numbers, the open questions and the next task. Session 2 started with &ldquo;@HANDOFF.md what is milestone 2&rdquo;. Sessions 3, 4 and 5 started with &ldquo;@HANDOFF.md&rdquo; alone. This pattern let 5 sessions share one project without one long context.</p>
+
+<!-- ============================================================ 3 -->
+<h2 id="decisions">3. Design decisions, with the options that lost</h2>
+
+<p>The design came from a 22-question interview in session 1. The agent gave a list of options and its recommendation for each question. The user often chose a different option, or rejected the list. The table records each decision and why the other options lost.</p>
+
+<div class="tbl"><table>
+<tr><th>Question</th><th>Chosen</th><th>Options that lost, and why</th></tr>
+<tr><td>Purpose</td><td>A test of Blueprint</td><td>A real place to build; a film for other people.</td></tr>
+<tr><td>Building type</td><td>5-storey residential pagoda</td><td>The first list (cabin, courtyard house, villa, apartment, one room) lost to the user's reply &ldquo;none of the above. those choices are not ambitious enongh.&rdquo; The second list had a cliff monastery, a Gothic cathedral, an observatory and a floating ring library. The agent recommended the pagoda because &ldquo;it repeats the same parts on each floor and on each side. One piece of code can therefore make many parts.&rdquo; The user added: &ldquo;make the pagoda a 5-storey residential building.&rdquo;</td></tr>
+<tr><td>Residents</td><td>One family, 2 adults and 2 children</td><td>Five households; three generations (needs 4 or more bedrooms, and a pagoda's upper floors are narrow); one person.</td></tr>
+<tr><td>Floor uses</td><td>1 entry and bath, 2 kitchen and dining, 3 living room and library, 4 bedrooms, 5 tea room and study</td><td>The user first asked for the bedrooms on the wider floor 1. The agent moved them and asked what floor 4 becomes. The user then said &ldquo;OK go with your original floorplan&rdquo;.</td></tr>
+<tr><td>Size</td><td>Grand: floor widths 14, 13, 12, 11, 10 m</td><td>The agent recommended 12 to 8 m. A later check showed that at 9 m on floor 4, the parents' room would be about 1.8 m deep. The compact 10 to 6 m option was tighter still.</td></tr>
+<tr><td>Stair</td><td>Around a central timber column (shinbashira) up to the spire</td><td>Straight flights along the walls; a stair tower outside. The cost of the choice: the centre of each floor is not open space.</td></tr>
+<tr><td>Style</td><td>Modern Japanese &ldquo;with a hint of Traditional Japanese&rdquo;</td><td>Traditional (low furniture); Chinese classical; modern concrete and steel. The agent read &ldquo;hint&rdquo; as a tatami tea room, a few paper screens and a display alcove (tokonoma).</td></tr>
+<tr><td>Floor identity</td><td>A mood for each floor, made by light, space and materials</td><td>The agent proposed one element and colour for each floor. The user asked why extra identity was needed. The agent agreed that its question had no &ldquo;no extra identity&rdquo; option. The user then set the rule: &ldquo;identity should go beyond superficial elements like color.&rdquo; Result: calm arrival, inviting, bright and welcoming, cozy, quiet reflection.</td></tr>
+<tr><td>Setting</td><td>Lake shore, greenery, a far snow-capped mountain to the east</td><td>West (the mountain is dark against the sun), north and south. East lets the sunset light the snow pink from behind the viewer.</td></tr>
+<tr><td>Film content</td><td>Rise through all 5 floors and end in the tea room</td><td>Living room only; 3 highlights. Only the full rise shows all 5 moods.</td></tr>
+<tr><td>Drawing</td><td>One sheet, 5 plans and a south elevation at 52 px per metre, white lines on deep blue, drawn by code</td><td>6 separate sheets; a drafting sheet; a warm sketch; a photo look from an image model (costs credits, labels can be wrong).</td></tr>
+<tr><td>Exterior and roof</td><td>Modern with a traditional hint, &ldquo;not too metallic&rdquo;; cedar shingles built as rows</td><td>Dark metal roofs (the user found them cold); clay tiles; bronze metal. One object for each shingle would make too many parts.</td></tr>
+<tr><td>Practical fixes</td><td>A toilet on floor 2, a laundry and family study on floor 4, a sprinkler note</td><td>The agent checked floor 4 against the UK space standard (11.5 m&sup2; for a double bedroom) with a script. The fire-rule note comes from secondary sources, not the official text.</td></tr>
+<tr><td>Test first?</td><td>Start the pagoda code at once</td><td>The agent recommended a test render of Blueprint's own courtyard house. The user chose to skip it.</td></tr>
+<tr><td>Look references</td><td>4 images from an image model, price first</td><td>The user supplies images; no images. The references were later limited to materials, light and furniture (see below).</td></tr>
+<tr><td>Milestone 3 scope</td><td>Exterior and textures, with a stop after step 2</td><td>The agent recommended flat colours first, for memory reasons. The user asked &ldquo;why not B&rdquo;. The agent said its memory reason &ldquo;is weaker than my first answer suggested&rdquo;, because the 246 MiB margin was measured with other programs open. The user: &ldquo;B with stop after step 2. we need to speed up this process.&rdquo;</td></tr>
+<tr><td>Timber screens</td><td>B: in the windows and on the plain wall (+1040 parts)</td><td>A: in the windows only. A follows the rule that shapes come from the sheet, but showed mostly plain plaster. B is the user's one exception to that rule.</td></tr>
+<tr><td>Publishing (11:53)</td><td>Public repository; code, films and stills; push now and add walk version 2 later; HTML on GitHub Pages from <code>docs/</code> only</td><td>The agent recommended a Markdown <code>DEV_JOURNEY.md</code>. The user chose HTML with Pages. Pages from the whole branch would also serve the code and the 83 MB of MP4 files.</td></tr>
+</table></div>
+
+<figure>
+<img src="img/blueprint.jpg" alt="The pagoda blueprint sheet: 5 floor plans and a south elevation in white lines on deep blue, with a title block." width="1600" height="900" loading="lazy">
+<figcaption>The input sheet, <code>pagoda-blueprint.png</code> (3840x2160, shown at 1600 px). <code>draw_pagoda.py</code> draws it from tables. Full size: <a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda-blueprint.png">pagoda-blueprint.png</a>.</figcaption>
+</figure>
+
+<h3>The 7 changes the user had not approved</h3>
+<p>After the blind check (see <a href="#verify">section 7</a>), the agent fixed layout faults and then listed 7 changes that the user had not approved. The user replied: &ldquo;ask me one at a time&rdquo;. The results: the floor 1 toilet stays; the indoor garden takes the full south side, 13.6 x 3.8 m; the smaller floor 4 storage (2.4 x 2.9 m) stays; the room north of the floor 5 stair becomes a <em>mizuya</em> (tea preparation room); floor 5 keeps sliding doors on all sides; the stair keeps 20, 20, 20 and 15 risers of 155, 165, 175 and 180 mm; the parents' room gets a second window, 0.8 m wide, inside the bed alcove. The agent also admitted an earlier error here: it had told the user that the risers were 180 to 184 mm.</p>
+
+<h3>The look references, and the floor count error</h3>
+<p>Blueprint's step 2 asks for 3 to 4 look reference images before the materials. The agent priced 4 images on Higgsfield (<code>gpt_image_2_6</code>, 16:9, 2k, high) at 2 credits each, and the user approved 8 credits. The first exterior image showed 4 floors and 4 roofs, not 5. The agent rendered a plain picture of its own Blender model, <code>refs/0_shape_guide.png</code>, and gave it to the image model as a shape guide. The new image, <code>refs/1_exterior_sunset_v2.png</code>, has 5 floors. It cost 2 more credits. The old 4-floor image stays on disk but must not be used, so this document does not show it.</p>
+<p>The new image still had 2 errors. The sun is next to the mountain in the east, but at sunset the sun is in the west. The user then asked: &ldquo;is the orientation of the building consistent with the our blueprint ? is the mountain and the lake on the right side&rdquo;. The agent measured the view: the frame covers about 3&deg; to 47&deg;, and the mountain is at about 42&deg;, north-east, not due east. It wrote: &ldquo;This is my error. I asked only for the lake &lsquo;to the right&rsquo;.&rdquo; The user chose to keep the images for materials, light and furniture only. All shapes and directions come from the sheet.</p>
+
+<div class="grid2">
+<figure>
+<img src="img/ref_shape_guide.jpg" alt="A plain grey render of the 5-floor pagoda model used as a shape guide." width="1600" height="900" loading="lazy">
+<figcaption><code>refs/0_shape_guide.png</code>: the Blender model, sent to the image model so that it keeps 5 floors.</figcaption>
+</figure>
+<figure>
+<img src="img/ref_exterior_v2.jpg" alt="Image-model picture of a five-floor timber pagoda at sunset beside a lake, a mountain behind." width="1600" height="905" loading="lazy">
+<figcaption><code>refs/1_exterior_sunset_v2.png</code>: 5 floors, but the sun is in the east. Used for materials and light only.</figcaption>
+</figure>
+</div>
+
+<h3>Choices the agent made alone, after the order of 22:38</h3>
+<p>From 22:38 the agent did not stop for design questions. It took its own recommendation and listed it in the next report. These are the choices it listed: the floor 1 garden gets one 11 m window; the floor 2 hearth has a hook and a kettle; textures are blended toward plain colours (<code>keep</code> in <code>material()</code>); the floor 5 sliding leaves are stacked at the 2 ends of their tracks; the tea room leaves start 3.4 cm up, above the tatami edging; the film is 37 s at 1280x720; the camera enters through the garden window and rises through the slabs; the agent chose the mountain size; the <code>south</code> camera sees only objects 50 to 75 m away. For the walk films it chose the look points by a computed &ldquo;widest view&rdquo;, turns of about 540&deg; on floors 2 to 4, a 16 mm lens, no counter, no sound, and a motion-blur shutter of 0.25. For version 2 it halved the turn speed (it offered 30&deg;/s as a middle value) and hid one tree on the path in the walk film only.</p>
+
+<h3>What was deliberately not built</h3>
+<ul>
+<li><strong>No music track.</strong> ElevenLabs music costs credits. <code>api_key()</code> in <code>tools/music.py</code> now returns <code>None</code> and says why. The score makes its own background sound.</li>
+<li><strong>No counter and no sound in the walk film.</strong> <code>score.py</code> follows the events of the first film's timeline, and the walk film has no such events.</li>
+<li><strong>No Blueprint install.</strong> See section 2.</li>
+<li><strong>Simple far scenery.</strong> The mountain, the hills and the far forest are simple shapes, to save graphics memory. The brief asked for few trees for the same reason: Poly Haven conifers have 2 to 7 million polygons each, as <code>SKILL.md</code> says.</li>
+</ul>
+
+<!-- ============================================================ 4 -->
+<h2 id="pipeline">4. The pipeline: how Claude Code, Blueprint, Blender and ffmpeg made the films</h2>
+
+<p>No one modelled the house by hand, and no one opened the Blender interface to build it. The house is a set of Python scripts. Claude Code wrote the scripts, ran Blender without a window, looked at the rendered pictures, and changed the scripts. ffmpeg joined the pictures into video and added the sound. Each of the 4 parts has one job:</p>
+
+<div class="tbl"><table>
+<tr><th>Part</th><th>Its job in this project</th></tr>
+<tr><td><strong>Claude Code</strong> (the agent)</td><td>Asks the design questions. Writes and edits every <code>.py</code> file. Runs Blender, Python and ffmpeg from Bash and PowerShell. Runs long renders as background tasks. Reads rendered pictures and contact sheets as images, and finds the faults in them. Counts frames, measures brightness and checks for collisions with small scripts. Records the state in <code>HANDOFF.md</code>.</td></tr>
+<tr><td><strong>The Blueprint method</strong> (<code>pagoda_blender/SKILL.md</code>, commit <code>2d3463e</code>)</td><td>Gives the order of work and the rules: read the input into numbers, pin the look with references, build every part as a separate object tagged with its stage, compare stills with the references, film the house building itself on top of its own input, fit the graphics card, score the sound on the film's clock, &ldquo;check frames, not code&rdquo;. Its code gives the kit <code>bkit.py</code> and the templates for the film, the counter overlay and the sound.</td></tr>
+<tr><td><strong>Blender 5.3 + Cycles</strong>, headless</td><td>Builds the scene from the scripts, with OptiX on the RTX 3050. Renders stills and every film frame to PNG. Its ray casts also give the walk camera its clearance checks.</td></tr>
+<tr><td><strong>ffmpeg</strong></td><td>Lays the parts counter over the film frames. Encodes H.264 video. Measures and mixes the sound, and adds it as AAC. <code>ffprobe</code> counts the frames in each MP4.</td></tr>
+</table></div>
+
+<div class="diagram" role="img" aria-label="Data flow: draw_pagoda.py writes the sheet and pagoda.json; build.py builds the Blender scene with the Blueprint kit and Poly Haven assets; film.py and walk.py key the parts and the camera and render PNG frames; hud.py, score.py and music.py use ffmpeg to make pagoda_film.mp4; ffmpeg encodes the walk frames to pagoda_walk_v1.mp4; Claude Code reads contact sheets and edits the code.">
+<svg viewBox="0 0 960 820" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#e2e8f0"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="820" fill="#1e293b"/>
+
+  <g stroke="#94a3b8" stroke-width="1.6" fill="none" marker-end="url(#ar)">
+    <path d="M360 44 L302 128"/>
+    <path d="M480 72 L480 114"/>
+    <path d="M480 172 L480 224"/>
+    <path d="M700 172 L642 224"/>
+    <path d="M700 234 L662 246"/>
+    <path d="M660 274 L698 288"/>
+    <path d="M400 290 L330 348"/>
+    <path d="M560 290 L630 348"/>
+    <path d="M120 172 L120 378 L198 378"/>
+    <path d="M320 406 L320 448"/>
+    <path d="M640 406 L640 448"/>
+    <path d="M200 398 L148 448"/>
+    <path d="M320 506 L320 548"/>
+    <path d="M105 506 L105 572 L198 572"/>
+    <path d="M105 572 L105 678 L198 678"/>
+    <path d="M320 606 L320 648"/>
+    <path d="M320 706 L320 748"/>
+    <path d="M640 506 L640 548"/>
+    <path d="M640 606 L640 648"/>
+  </g>
+  <g stroke="#e2e8f0" stroke-width="1.6" fill="none" stroke-dasharray="6 5">
+    <path d="M762 478 L798 478" marker-end="url(#arc)"/>
+    <path d="M442 478 C 470 478, 470 522, 500 522 L 798 522" marker-end="url(#arc)"/>
+    <path d="M870 418 L870 332 L680 332 L680 270 L664 270" marker-end="url(#arc)"/>
+  </g>
+  <text x="776" y="326" fill="#e2e8f0" font-size="11" text-anchor="middle">edit code, render again</text>
+
+  <g font-size="13">
+    <rect x="360" y="16" width="240" height="56" rx="8" fill="#0f172a" stroke="#cbd5e1"/>
+    <text x="480" y="39" fill="#e2e8f0" text-anchor="middle" font-weight="700">draw_pagoda.py</text>
+    <text x="480" y="58" fill="#94a3b8" text-anchor="middle" font-size="11.5">Python + Pillow: tables &#8594; sheet</text>
+
+    <rect x="40" y="116" width="260" height="56" rx="8" fill="#0f172a" stroke="#cbd5e1"/>
+    <text x="170" y="139" fill="#e2e8f0" text-anchor="middle" font-weight="700">pagoda-blueprint.png</text>
+    <text x="170" y="158" fill="#94a3b8" text-anchor="middle" font-size="11.5">3840x2160, 5 plans + elevation</text>
+
+    <rect x="360" y="116" width="240" height="56" rx="8" fill="#0f172a" stroke="#cbd5e1"/>
+    <text x="480" y="139" fill="#e2e8f0" text-anchor="middle" font-weight="700">pagoda.json</text>
+    <text x="480" y="158" fill="#94a3b8" text-anchor="middle" font-size="11.5">rooms, doors, windows, furniture</text>
+
+    <rect x="660" y="116" width="280" height="56" rx="8" fill="#0f172a" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+    <text x="800" y="139" fill="#e2e8f0" text-anchor="middle" font-weight="700">Blueprint method (2d3463e, MIT)</text>
+    <text x="800" y="158" fill="#94a3b8" text-anchor="middle" font-size="11.5">SKILL.md rules + bkit.py kit + templates</text>
+
+    <rect x="300" y="226" width="360" height="64" rx="8" fill="#0f172a" stroke="#fb923c" stroke-width="2"/>
+    <text x="480" y="251" fill="#fb923c" text-anchor="middle" font-weight="700">Blender 5.3 headless, Cycles, OptiX</text>
+    <text x="480" y="272" fill="#cbd5e1" text-anchor="middle" font-size="11.5">build.py + interior.py + setting.py &#8594; 6070 parts</text>
+
+    <rect x="700" y="208" width="240" height="48" rx="8" fill="#0f172a" stroke="#cbd5e1"/>
+    <text x="820" y="228" fill="#e2e8f0" text-anchor="middle" font-weight="700" font-size="12.5">Poly Haven CC0 assets</text>
+    <text x="820" y="246" fill="#94a3b8" text-anchor="middle" font-size="11">fetch_assets.py, textures + plants</text>
+
+    <rect x="700" y="266" width="240" height="48" rx="8" fill="#0f172a" stroke="#fb923c"/>
+    <text x="820" y="286" fill="#e2e8f0" text-anchor="middle" font-weight="700" font-size="12.5">16 stills, 960x540</text>
+    <text x="820" y="304" fill="#94a3b8" text-anchor="middle" font-size="11">build.py shot names, 32 samples</text>
+
+    <rect x="200" y="350" width="240" height="56" rx="8" fill="#0f172a" stroke="#fb923c" stroke-width="2"/>
+    <text x="320" y="373" fill="#fb923c" text-anchor="middle" font-weight="700">film.py: 37 s, 888 frames</text>
+    <text x="320" y="392" fill="#cbd5e1" text-anchor="middle" font-size="11.5">keys 5730 parts + camera + sky</text>
+
+    <rect x="520" y="350" width="240" height="56" rx="8" fill="#0f172a" stroke="#fb923c" stroke-width="2"/>
+    <text x="640" y="373" fill="#fb923c" text-anchor="middle" font-weight="700">walk.py: 113.25 s, 2718 frames</text>
+    <text x="640" y="392" fill="#cbd5e1" text-anchor="middle" font-size="11.5">keys only the camera</text>
+
+    <rect x="40" y="450" width="130" height="56" rx="8" fill="#0f172a" stroke="#cbd5e1"/>
+    <text x="105" y="473" fill="#e2e8f0" text-anchor="middle" font-weight="700" font-size="12.5">timeline.json</text>
+    <text x="105" y="492" fill="#94a3b8" text-anchor="middle" font-size="11">the film's clock</text>
+
+    <rect x="200" y="450" width="240" height="56" rx="8" fill="#0f172a" stroke="#cbd5e1"/>
+    <text x="320" y="473" fill="#e2e8f0" text-anchor="middle" font-weight="700">f_0001 &#8230; f_0888.png</text>
+    <text x="320" y="492" fill="#94a3b8" text-anchor="middle" font-size="11.5">1280x720, 24 samples</text>
+
+    <rect x="520" y="450" width="240" height="56" rx="8" fill="#0f172a" stroke="#cbd5e1"/>
+    <text x="640" y="473" fill="#e2e8f0" text-anchor="middle" font-weight="700">w_0001 &#8230; w_2718.png</text>
+    <text x="640" y="492" fill="#94a3b8" text-anchor="middle" font-size="11.5">1280x720, 24 samples</text>
+
+    <rect x="200" y="550" width="240" height="56" rx="8" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/>
+    <text x="320" y="573" fill="#2dd4bf" text-anchor="middle" font-weight="700">hud.py + ffmpeg overlay</text>
+    <text x="320" y="592" fill="#cbd5e1" text-anchor="middle" font-size="11.5">parts counter &#8594; film_silent.mp4</text>
+
+    <rect x="200" y="650" width="240" height="56" rx="8" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/>
+    <text x="320" y="673" fill="#2dd4bf" text-anchor="middle" font-weight="700">score.py + tools/music.py</text>
+    <text x="320" y="692" fill="#cbd5e1" text-anchor="middle" font-size="11.5">synth sounds, loudnorm, AAC 48 kHz</text>
+
+    <rect x="200" y="750" width="240" height="48" rx="8" fill="#2dd4bf" fill-opacity="0.15" stroke="#2dd4bf" stroke-width="2"/>
+    <text x="320" y="779" fill="#e2e8f0" text-anchor="middle" font-weight="700">pagoda_film.mp4</text>
+
+    <rect x="520" y="550" width="240" height="56" rx="8" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/>
+    <text x="640" y="573" fill="#2dd4bf" text-anchor="middle" font-weight="700">ffmpeg libx264 -crf 18</text>
+    <text x="640" y="592" fill="#cbd5e1" text-anchor="middle" font-size="11.5">no counter, no sound</text>
+
+    <rect x="520" y="650" width="240" height="48" rx="8" fill="#2dd4bf" fill-opacity="0.15" stroke="#2dd4bf" stroke-width="2"/>
+    <text x="640" y="679" fill="#e2e8f0" text-anchor="middle" font-weight="700">pagoda_walk_v1.mp4</text>
+
+    <rect x="800" y="420" width="140" height="286" rx="8" fill="#0f172a" stroke="#e2e8f0" stroke-dasharray="6 4"/>
+    <text x="870" y="446" fill="#e2e8f0" text-anchor="middle" font-weight="700">Claude Code</text>
+    <g fill="#cbd5e1" font-size="11.5" text-anchor="middle">
+      <text x="870" y="472">writes, edits .py</text>
+      <text x="870" y="494">runs Blender in</text>
+      <text x="870" y="510">background tasks</text>
+      <text x="870" y="532">reads contact</text>
+      <text x="870" y="548">sheets as images</text>
+      <text x="870" y="570">ffprobe frame counts</text>
+      <text x="870" y="592">dark-frame scan</text>
+      <text x="870" y="614">path + door checks</text>
+      <text x="870" y="636">advisor reviews</text>
+      <text x="870" y="658">asks the user</text>
+      <text x="870" y="680">HANDOFF.md</text>
+    </g>
+  </g>
+  <g font-size="10.5" fill="#94a3b8">
+    <text x="128" y="300">sheet as a</text>
+    <text x="128" y="314">textured plane</text>
+    <text x="112" y="528">counter + sound</text>
+    <text x="112" y="540">read event times</text>
+  </g>
+</svg>
+</div>
+<p style="color:var(--muted);font-size:0.88rem;margin-top:-6px">Orange borders: Blender. Teal borders: ffmpeg. Dashed white: the Claude Code control loop (it reads the frames, then edits the code). On a phone, scroll the diagram sideways.</p>
+
+<h3>Step 1. The sheet: the house as numbers</h3>
+<p><code>draw_pagoda.py</code> (472 lines) holds the house as tables: <code>ROOMS</code>, <code>DOORS</code>, <code>WINDOWS</code> and a <code>furniture()</code> function. In the plan numbers, the origin is the central column, x is positive to the east and y is positive to the <strong>south</strong>. The script checks that no room overlaps another or leaves the walls, then draws the sheet at 52 px per metre. It also writes <code>pagoda_blender/pagoda.json</code>, which carries the same numbers to Blender: 91 furniture entries of 32 kinds, each tagged with a <code>kind</code>. It prints the pixel box of the floor 1 walls, which the film needs to lay the sheet at its true size:</p>
+<pre><code>IMW, IMH = 3840, 2160
+PX0, PX1, PY0, PY1 = 92, 820, 196, 924  # floor 1 outer wall faces, 14.0 m both ways
+levels [0, 3.1, 6.4, 9.9, 12.6] roof apex 17.9 spire 21.2</code></pre>
+<pre><code>python draw_pagoda.py</code></pre>
+<p>This is the first Blueprint rule in action: &ldquo;Read the input into numbers, never into a mood.&rdquo; Because the agent drew the sheet itself, it did not have to read a picture back into numbers. It still sent the PNG to a separate agent with no access to the brief, to test that the sheet can be read without help.</p>
+<p>One rule connects the two coordinate systems. In Blender, Z is up and Y is positive to the north: <code>X = x + 7</code>, <code>Y = 7 - y</code>. The brief warned: &ldquo;If you skip this rule, the house can be mirrored north to south.&rdquo; The rule is repeated in <code>HANDOFF.md</code>, in <code>build.py</code> and in <code>walk.py</code>.</p>
+
+<h3>Step 2. The scene: Blender builds the house from code</h3>
+<p><code>build.py</code> (526 lines) runs inside Blender. First download the assets once, then build:</p>
+<pre><code>python pagoda_blender/fetch_assets.py
+"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python-exit-code 1 -P pagoda_blender/build.py -- --res 960x540 --samples 32</code></pre>
+<p><code>-b</code> runs Blender without a window. <code>--python-exit-code 1</code> makes a Python error end Blender with exit code 1, so the agent sees a failure as a failure. The script reads <code>pagoda.json</code> and builds the house &ldquo;the way a carpenter would&rdquo;, as <code>SKILL.md</code> says: every slab, wall segment, stair tread, rail post, shingle row, screen slat, tatami mat and window pane is its own object. The kit <code>bkit.py</code> makes each part and records it with its stage in <code>K.PARTS</code>, for example <code>K.STAGE[0] = "floor3"</code>. The film later flies the parts in by stage.</p>
+<p><code>interior.py</code> (573 lines) adds the floors, ceilings, shoji, furniture, lamps and the floor 1 indoor garden. <code>setting.py</code> (286 lines) adds a sunset sky, a low sun in the west, the lake shore, the greenery and the snow mountain due east. <code>fetch_assets.py</code> downloads CC0 textures and plant models from Poly Haven into <code>~/.blueprint/polyhaven</code> (about 220 MB). The texture colours did not match the references: the measured mean RGB of <code>white_plaster_02</code> was <code>[142, 135, 122]</code> and of <code>japanese_cedar_planks</code> was <code>[172, 97, 11]</code>, too dark and too orange. So <code>material()</code> blends each texture with a plain colour: 25% texture for plaster, 50% for timber and shingles (the <code>keep</code> value).</p>
+<p>The script checks itself before it renders. Each floor is measured and must match the tables within 0.01 m:</p>
+<pre><code>CHECK floor 1: 14.00 x 14.00 m, z 0.00 to 2.80
+CHECK floor 2: 13.00 x 13.00 m, z 3.10 to 6.10
+CHECK floor 3: 12.00 x 12.00 m, z 6.40 to 9.60
+CHECK floor 4: 11.00 x 11.00 m, z 9.90 to 12.30
+CHECK floor 5: 10.00 x 10.00 m, z 12.60 to 15.30
+CHECK parts: 6070</code></pre>
+<p>The stair code asserts the riser heights, 155, 165, 175 and 180 mm, and that each flight reaches the next floor. Named camera shots then render the stills: <code>south hero vista eave tea tea_east living floor1</code> to <code>floor4</code>, and <code>floor1_cut</code> to <code>floor5_cut</code>. The build grew by milestones: 8.6 s for the clay shell, 586 parts at milestone 2, 680 after the fixes, 1359 at milestone 3, and 6070 with the interiors and the setting.</p>
+
+<h3>Step 3. The first film: the house builds itself on its own drawing</h3>
+<p><code>film.py</code> (586 lines) is adapted from Blueprint's <code>houses/courtyard/film.py</code>. It runs <code>build.py</code> in film mode inside the same Blender process, then animates it:</p>
+<pre><code>"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b --factory-startup --python-exit-code 1 -P pagoda_blender/film.py -- --res 1280x720 --samples 24</code></pre>
+<ol>
+<li><strong>The sheet.</strong> The blueprint PNG becomes a textured plane. <code>px2w()</code> maps it with the pixel box from step 1, so the drawn floor 1 plan is exactly 14 x 14 m under the real house.</li>
+<li><strong>The build.</strong> 5730 parts get keyframes. They land by stage, in the order <code>slab, wall, gravel, ita, tile, column, tread, post, rail, part, door, frame, pane, &#8230;</code>, in white clay, each system with a colour flash. Before keying, the script bakes 5207 bevel modifiers into the meshes, as <code>SKILL.md</code> rule 7 asks: Cycles treats a modified mesh as deforming, and that costs memory under motion blur.</li>
+<li><strong>The wave.</strong> At 14.8 s a wave runs out from the central column: the paper becomes the lake shore, the clay becomes cedar, plaster, paper and tatami, the sky drops to sunset, and the lamps light at 15.6 s. 229 site pieces are timed to the wave.</li>
+<li><strong>The rise.</strong> At 18.0 s the camera moves in through the garden window. It is on floors 1 to 5 at 21.0, 23.6, 26.2, 29.0 and 32.4 s, and it ends at 37.0 s in the tea room, facing the pink mountain.</li>
+<li><strong>The clock.</strong> The script writes <code>timeline.json</code> with the time of every landing, the wave, the lights and each rise. This file is the link between Blender and the sound and counter steps.</li>
+</ol>
+<p>Each frame goes to <code>pagoda_blender/out/film/f_NNNN.png</code>. The script writes an empty placeholder first and skips frames already on disk, so a stopped render continues where it stopped. Set-up took 55.1 s. A frame took about 6 s while the camera was outside and about 14 s inside. The full render of 888 frames took 8108.5 s, from 23:33 to about 01:49. The graphics memory peak was 2926 MiB of 4096 MiB.</p>
+
+<figure>
+<img src="img/film_sheet.jpg" alt="Contact sheet of 24 frames of the first film: the blueprint sheet, the house building in clay, the sunset exterior, interiors floor by floor, one black frame, and the tea room view of the mountain." width="1600" height="1350" loading="lazy">
+<figcaption>Contact sheet of the first film, every 37th frame. The house builds on the sheet in clay (f_0038 to f_0371), the wave makes it real (f_0408), then the camera rises through the floors to the tea room (f_0852). f_0741 is one of the 6 black frames: the camera is inside a floor slab.</figcaption>
+</figure>
+
+<h3>Step 4. The counter: Pillow draws it, ffmpeg lays it over</h3>
+<p><code>hud.py</code> reads <code>timeline.json</code> and draws one 1920x1080 RGBA picture for each film frame: a card with &ldquo;PAGODA HOUSE&rdquo;, &ldquo;5 floors &middot; from one blueprint sheet&rdquo; and a parts counter for each system. ffmpeg then lays these pictures over the 1280x720 film frames and encodes H.264:</p>
+<pre><code>python pagoda_blender/hud.py --frames pagoda_blender/out/film --out pagoda_blender/out/film_silent.mp4</code></pre>
+<p>The filter inside <code>hud.py</code> now scales the counter to the frame size:</p>
+<pre><code>[1]scale={fw}:{fh}[h];[0][h]overlay=0:0:format=auto,format=yuv420p</code></pre>
+<p>The first version used <code>scale2ref</code> and <code>shortest=1</code> and lost frames. Section 6 tells that story.</p>
+
+<h3>Step 5. The sound: synthesized on the film's clock, mixed by ffmpeg</h3>
+<p><code>score.py</code> puts a sound on each event in <code>timeline.json</code>: &ldquo;a stone knock per wall and slab; a hollow wooden tock per stair, partition and beam; a soft tick per screen slat; a thin tink per shingle row. Then the wave: a swell, a chime, the lamps; wind and small water by the lake; a breath each time the camera rises a floor; a bell in the tea room.&rdquo; The <code>sfx/</code> package from Blueprint synthesizes these sounds in Python. The test run printed:</p>
+<pre><code>37.0s, 752 sounds, -14.0 LUFS, true peak -2.2 dBFS, drive 1.5</code></pre>
+<p><code>tools/music.py</code> then runs <code>run_sfx.py</code>, and ffmpeg normalizes the loudness (<code>loudnorm</code>), mixes the action sounds with the background bed, and adds AAC audio to the silent MP4 with <code>-c:v copy</code>, so the video is not encoded again. With no music file and no key it printed <code>no --music and no ELEVENLABS_API_KEY: the score plays its own bed (BED=1)</code>.</p>
+<pre><code>python pagoda_blender/tools/music.py --film pagoda_blender/out/film_silent.mp4 --score pagoda_blender/score.py --out pagoda_blender/out/pagoda_film.mp4</code></pre>
+<p>Result: <code>pagoda_film.mp4</code>, 1280x720, 24 fps, 888 frames, 37.0 s, AAC 48 kHz stereo, mean -17.4 dB, maximum -2.2 dB, 28,946,362 bytes.</p>
+
+<h3>Step 6. The walk film: a camera that finds its own way</h3>
+<p><code>walk.py</code> (403 lines, new in session 5) also runs <code>build.py</code> in film mode, but it animates only one camera, <code>walk_cam</code>, at eye height 1.6 m with a 16 mm lens. The visitor holds 1 s, looks 360&deg; on floor 1, and climbs the central stair at 1.3 m/s. On each floor the visitor steps off the stair, turns left about 540&deg; (a full turn, then back round to face the stair) and climbs on. On floor 5 the visitor walks round the partitions to the tea room window and holds 3 s on the mountain. The script uses Blender's <code>scene.ray_cast</code> for 4 jobs:</p>
+<ul>
+<li><code>look_point()</code> tests a 0.25 m grid round each stair landing. A point must be 0.6 to 2.0 m from the landing, have a clear straight line to it, and keep 0.45 m clear in 24 directions at heights 0.3, 1.0 and 1.6 m. The score is the mean view distance in 72 directions. The winners: floor 1 (0.05, 2.55) with 3.67 m, floor 2 (1.55, 2.05) with 6.34 m, floor 3 (1.8, 1.8) with 5.58 m, floor 4 (0.05, 2.3) with 3.41 m, floor 5 (0.45, 2.3) with 3.17 m.</li>
+<li><code>way()</code> finds a route with a breadth-first search on a 0.25 m grid (0.35 m clearance), then straightens it. On floor 5 it found <code>[(0.45, 2.3), (3.2, 2.8), (1.95, 0.35)]</code>.</li>
+<li><code>--pathcheck</code> reports each part that the camera passes through or comes within 0.15 m of. Result for version 1: 0 parts crossed, and 1 near pass of a <code>door_lattice</code> at 105.29 s.</li>
+<li>The ground height under the camera, for the walk outside in version 2.</li>
+</ul>
+<p>The paths have rounded corners, an eased speed, and a heading that follows the path. The exposure changes with the camera height, from one floor's setting to the next. The motion-blur shutter is 0.25, half the first film's 0.5, so the turns stay sharp. Version 1 is 113.25 s, 2718 frames. It rendered from 03:12 to about 09:00 at about 7 to 10 s per frame. ffmpeg encoded it without a counter or sound:</p>
+<pre><code>ffmpeg -framerate 24 -i pagoda_blender/out/walk/w_%04d.png -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -movflags +faststart pagoda_blender/out/pagoda_walk.mp4</code></pre>
+<p>Result: 2718 frames, 113.25 s, 57,701,659 bytes (55.0 MiB). It is now named <code>pagoda_walk_v1.mp4</code>. A second copy at <code>-b:v 1900k -maxrate 2500k -bufsize 4000k</code> is 24.7 MiB, small enough to send in the chat (limit 30 MiB).</p>
+
+<figure>
+<img src="img/walk_v1_sheet.jpg" alt="Contact sheet of 24 frames of the walk film version 1: stairs, the dining table, the living room with the mountain, bedrooms, plain walls on floor 5, and the tea room view." width="1600" height="1350" loading="lazy">
+<figcaption>Walk film version 1, every 114th frame. w_1141 shows the mountain through the floor 3 windows. w_2281 and w_2395 show the known fault: on floor 5 the camera turns close to a plain wall for about 2 to 4 s.</figcaption>
+</figure>
+
+<h3>Step 7. Walk film version 2: slower, and in from outside</h3>
+<p>The user found the turns &ldquo;a little too fast and dizzing&rdquo; and wanted to enter from outside. The agent changed <code>walk.py</code>:</p>
+<ul>
+<li><code>TURN</code> from 50 to 25 degrees per second. A 360&deg; look now takes about 18 s, and a look on floors 2 to 4 takes 27 s instead of 13.5 s.</li>
+<li>A new start: 2.5 s on the flagstone path west of the house, at plan (-17.05, 3.57), looking 15&deg; up at the house (<code>UP</code>). Then the visitor walks along the flagstones to the front door in the west wall, through the entry hall and the inner door, to the floor 1 look point.</li>
+<li>The exposure blends from the outdoor <code>hero</code> value (0.0) to the floor 1 value over plan x -8 to -6, so the outside is not too bright and the inside not too dark.</li>
+<li>One tree, <code>tree_small_02.012</code>, stood on the path and hid the house in the first test still. It is hidden in the walk film only.</li>
+</ul>
+<p>Version 2 is 200.8 s, 4818 frames. Its path check gave 0 parts crossed and 0 near passes. The render started at 10:32. At 11:51 it had 592 frames at about 6.8 s each, with an estimated end at about 19:55. It is not in the first push.</p>
+
+<div class="grid2">
+<figure>
+<img src="img/walk_v2_tree.jpg" alt="Two test frames of the walk film version 2 at 0.5 s and 6 s: the pagoda seen from the flagstone path with lanterns, no tree in front." width="960" height="270" loading="lazy">
+<figcaption>Version 2 test stills at 0.5 s and 6.0 s, after the tree was hidden (<code>walkst4</code>).</figcaption>
+</figure>
+<figure>
+<img src="img/walk_v2_entry.jpg" alt="Seven test frames of the walk film version 2: a tree in front of the house on the path, the front door, the stone entry hall, a plain wall, the inner door to the stair." width="1600" height="450" loading="lazy">
+<figcaption>The earlier test (<code>walkst3</code>): the tree on the path hides part of the house at 0.5 s and 4.0 s. At 15.0 s the camera passes close to a plain wall in the entry hall.</figcaption>
+</figure>
+</div>
+
+<h3>Step 8. How Claude Code ran all this</h3>
+<p>The agent never built the house in the Blender interface. It used these Claude Code features:</p>
+<ul>
+<li><strong>Wrapper scripts.</strong> In the scratchpad, <code>run.sh</code>, <code>film.sh</code> and <code>walk.sh</code> run one headless Blender job. Each logs to <code>log_&lt;name&gt;.txt</code>, starts <code>nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -lms 250</code> to sample graphics memory, and then stops only that <code>nvidia-smi</code> process by the ID it saved (<code>kill $smi</code>). Each prints one line such as <code>exit 0, 404 s, GPU MiB before 370, peak 2684</code>, then greps the log for <code>CHECK</code>, <code>Error</code>, <code>Traceback</code> and <code>assert</code>.</li>
+<li><strong>Background tasks.</strong> Long renders ran with <code>run_in_background</code>. Claude Code sends a notification when such a task ends. When the wrapper was stopped early, the agent waited on the Blender process ID instead, with <code>Wait-Process</code> in PowerShell inside a second background task.</li>
+<li><strong>Looking at pictures.</strong> <code>sheet.py</code> makes a contact sheet: 4 columns of 480x270 frames with their file names. The agent opened sheets and stills with the Read tool, which shows images to the model. This is how it found the 4-floor reference image, the tree on the path, the plain walls on floor 5, the forest in front of the <code>south</code> still, and the diagonal shadow in the floor cuts. Before each long render it rendered test frames, for example one frame for each second of the film at 480x270 and 8 samples (<code>--step 24 --res 480x270 --samples 8</code>).</li>
+<li><strong>Measuring.</strong> <code>ffprobe</code> gave <code>nb_read_frames</code> for each MP4. A Pillow script found dark frames (mean brightness below 12 of 255). <code>doorcheck.py</code>, run as <code>blender -b &lt;pagoda.blend&gt; -P doorcheck.py</code>, compares the bounding box of each door part with the treads, furniture, rails, posts and alcoves; an overlap above 1e-4 m on all 3 axes is a hit.</li>
+<li><strong>Talking to the user.</strong> <code>SendUserFile</code> delivered the MP4 files, stills and test sheets. <code>AskUserQuestion</code> asked the 5 publishing questions at 11:53.</li>
+<li><strong>A live window, once.</strong> In session 2 the user asked: &ldquo;can you open blender so i can watch you working&rdquo;. <code>watch.py</code> opened a Blender window that rebuilt the model each time <code>build.py</code> or <code>pagoda.json</code> changed, and showed the new parts a few at a time. It also saved a picture of its view every 10 s, so the agent could check it. With that window open, graphics memory peaked at 3850 MiB of 4096 MiB.</li>
+</ul>
+<div class="rule">Check frames, not code. Each film fault in section 6 was found in a picture or a count, not by reading the script.</div>
+
+<!-- ============================================================ 5 -->
+<h2 id="tools">5. Tools, skills and agents used</h2>
+
+<h3>Claude Code tools</h3>
+<p>The counts are unique tool calls in each session transcript, at the time of writing. Session 5 was still running.</p>
+<div class="tbl"><table>
+<tr><th>Tool</th><th>S1</th><th>S2</th><th>S3</th><th>S4</th><th>S5</th><th>What it did in this project</th></tr>
+<tr><td>Bash</td><td>25</td><td>10</td><td>18</td><td>45</td><td>80</td><td>Ran Blender headless through the wrapper scripts, Python edit scripts, <code>draw_pagoda.py</code>, ffmpeg, ffprobe, <code>curl</code> for the reference images, and <code>git clone</code> of Blueprint.</td></tr>
+<tr><td>PowerShell</td><td>&ndash;</td><td>5</td><td>&ndash;</td><td>5</td><td>10</td><td>Started the <code>watch.py</code> window. Counted frames, listed Blender processes and free memory, and waited on a known Blender process ID.</td></tr>
+<tr><td>Read</td><td>26</td><td>19</td><td>24</td><td>45</td><td>19</td><td>Read the code, the brief and the handoff. Opened stills, contact sheets and reference images to look at them.</td></tr>
+<tr><td>Write / Edit</td><td>4 / 1</td><td>2 / 6</td><td>4 / 11</td><td>12 / 3</td><td>2 / 8</td><td>Wrote <code>draw_pagoda.py</code>, <code>build.py</code>, <code>watch.py</code>, <code>interior.py</code>, <code>setting.py</code>, <code>film.py</code>, <code>score.py</code>, <code>walk.py</code>, <code>HANDOFF.md</code> and memory files. Many edits used small Python scripts that assert each old string occurs once.</td></tr>
+<tr><td>advisor</td><td>7</td><td>6</td><td>2</td><td>7</td><td>2</td><td>A stronger reviewer model that sees the whole transcript. The terminal shows &ldquo;Advising using Fable 5.2&rdquo; in sessions 1 to 4. 24 calls in total.</td></tr>
+<tr><td>Agent</td><td>1</td><td>&ndash;</td><td>1</td><td>&ndash;</td><td>1</td><td>See &ldquo;Subagents&rdquo; below.</td></tr>
+<tr><td>Skill</td><td>3</td><td>&ndash;</td><td>1</td><td>1</td><td>1</td><td><code>asd-ste100</code> (sessions 1, 3), <code>grilling</code> (sessions 1, 4), <code>handoff-after-clear</code> (session 1; the user also typed <code>/handoff-after-clear</code> in session 4), <code>dev-journey</code> (session 5, for this document).</td></tr>
+<tr><td>WebSearch</td><td>2</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>The UK nationally described space standard, and Approved Document B (escape from floors above 7.5 m).</td></tr>
+<tr><td>Higgsfield MCP</td><td>&ndash;</td><td>&ndash;</td><td>17</td><td>&ndash;</td><td>&ndash;</td><td>Balance, 3 price estimates, one batch of 4 images, one upload of the shape guide, one image. The only paid calls of the project.</td></tr>
+<tr><td>fal MCP</td><td>&ndash;</td><td>&ndash;</td><td>3</td><td>&ndash;</td><td>&ndash;</td><td>Model search, price and schema for the edit model. No image was made with fal.</td></tr>
+<tr><td>SendUserFile</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>2</td><td>4</td><td>Sent stills, test sheets and MP4 files to the user. One send failed on the size limit.</td></tr>
+<tr><td>AskUserQuestion</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td>2</td><td>The publishing questions: visibility, contents, walk version 2, journey format, Pages source.</td></tr>
+</table></div>
+
+<h3>Subagents</h3>
+<ul>
+<li><strong>&ldquo;Blind read of blueprint sheet&rdquo;</strong> (general-purpose, session 1, 3 min 40 s). It read only the PNG, without the brief. It matched &ldquo;all 5 floor widths, all 5 ceiling heights, all 6 levels and all 12 written room sizes&rdquo;, and it found the layout faults in item 5 of section 6. <code>HANDOFF.md</code> says this agent ran 3 times. The session 1 transcript shows 1 launch. This document could not confirm the other 2.</li>
+<li><strong>&ldquo;Read fal image model price&rdquo;</strong> (web-fetch, session 3). It read the fal.ai page of the edit model, to compare its price with Higgsfield.</li>
+<li><strong>&ldquo;Write pagoda dev journey HTML&rdquo;</strong> (general-purpose, session 5). It wrote this document.</li>
+</ul>
+<p>No subagent reviewed the finished house or the films. In session 5 the advisor reviewed the work after the film was finished. The compaction summary records one effect: the advisor said that a rewrite of <code>HANDOFF.md</code> had dropped facts, and the agent restored them.</p>
+
+<h3>Programs outside Claude Code</h3>
+<div class="tbl"><table>
+<tr><th>Program</th><th>Version or setting</th><th>Use</th></tr>
+<tr><td>Blender + Cycles</td><td>5.3.0, OptiX, <code>-b --factory-startup --python-exit-code 1</code></td><td>Scene, stills, film frames, ray-cast checks, the <code>watch.py</code> window.</td></tr>
+<tr><td>Python</td><td>3.13.5 with Pillow</td><td>The sheet, contact sheets, the counter pictures, dark-frame scans, edit scripts.</td></tr>
+<tr><td>ffmpeg / ffprobe</td><td>libx264, AAC, <code>loudnorm</code>, <code>overlay</code></td><td>Video encode, counter overlay, sound mix, frame counts, <code>volumedetect</code> for the loudness check.</td></tr>
+<tr><td>nvidia-smi</td><td><code>-lms 250</code></td><td>Graphics memory samples during each render.</td></tr>
+<tr><td>Poly Haven</td><td>CC0 assets, about 220 MB</td><td>Plaster, cedar and interior textures; trees, shrubs, ferns and rocks.</td></tr>
+<tr><td>Higgsfield</td><td><code>gpt_image_2_6</code>, 16:9, 2k, high</td><td>The look reference images in <code>refs/</code>.</td></tr>
+</table></div>
+
+<!-- ============================================================ 6 -->
+<h2 id="wrong">6. What went wrong, and the fixes</h2>
+<p>Each item gives the session, what happened, the exact error text where one exists, and the fix. Items marked &ldquo;harness&rdquo; are faults of Claude Code or the user's hooks, not of the model.</p>
+
+<ol class="issues">
+<li><strong>The clone started before the plan.</strong> <span class="pill">S1</span> After the first request, the agent began a <code>git clone</code> of Blueprint at once. The user stopped it (&ldquo;Interrupted &middot; What should Claude do instead?&rdquo;) and wrote: &ldquo;dont do it yet. tell me how you can do it and what inputs you need from me&rdquo;. The clone had already finished, into the scratchpad only, and the agent said so.</li>
+
+<li><strong>The first building list was too small.</strong> <span class="pill">S1</span> The agent recommended a one-floor cabin, because a test on a 4 GB card should stay small. The user rejected all 6 options as &ldquo;not ambitious enongh&rdquo;. The second list started at a pagoda.</li>
+
+<li><strong>A question with no &ldquo;no&rdquo; option.</strong> <span class="pill">S1</span> The agent asked how to make each floor different by element and colour. The user asked why extra identity was needed at all. The agent agreed: &ldquo;My question had no &lsquo;no extra identity&rsquo; choice, and it needed one.&rdquo;</li>
+
+<li><strong>Wrong numbers given to the user, then corrected.</strong> <span class="pill">S1</span> The size table called 121 m&sup2; the &ldquo;bedroom floor area&rdquo;; the agent later wrote: &ldquo;That is the whole of floor 4, including walls.&rdquo; It told the user that the risers were 180 to 184 mm; the drawing used 155, 165, 175 and 180 mm. It implied that floor 1 had a toilet; it did not.</li>
+
+<li><strong>The blind read found layout faults.</strong> <span class="pill">S1</span> The separate agent found that &ldquo;The stair cut floor 5 in two, and the deck had no door&rdquo;, that floor 1 had no toilet, a narrow hall entrance, a cramped laundry door, and doors that hit objects. The agent fixed them. The fixes made 7 changes that the user had not approved, which the user then decided one at a time (section 3).</li>
+
+<li><strong>A door hit the stair; rails were missing; a count was double.</strong> <span class="pill">S2</span> The floor 1 inner door was 1.0 m wide, and the stair was 0.9 m from its wall, so the open door entered the stair by 0.1 m. The floor 5 arrival landing had an open edge with a drop of about 2.9 to 3.4 m, and no flight had an inner rail beside the 1.2 m well. The agent first said 3 doors overlapped the tatami. It corrected this: &ldquo;The correct number is 2 doors. One door crosses 2 mats, and I counted that door twice.&rdquo; Fixes in session 3: a 0.8 m door, the missing rails (680 parts), the 2 tea room leaves raised. The door check went from 4 hits to 0.</li>
+
+<li><strong>A backslash broke a path in HANDOFF.md.</strong> <span class="pill">S2</span> The agent edited <code>HANDOFF.md</code> with a Python script that had Windows paths in a normal string. Python printed <code>&lt;stdin&gt;:53: SyntaxWarning: invalid escape sequence '\P'</code>, and <code>\b</code> in <code>\blender.exe</code> became a backspace character. Reading the raw bytes showed line 68 as <code>b'"C:\\Program Files\\Blender Foundation\\Blender 5.3\x08lender.exe" --factory-startup -P pagoda_blender/watch.py'</code>. The agent fixed the line and checked the files for the character again (0 hits).
+<div class="rule">Write Windows paths in raw strings, or use the Edit tool. A normal string turns \b into a backspace.</div></li>
+
+<li><strong>The reference image had 4 floors, and the sun in the east.</strong> <span class="pill">S3</span> See section 3. Fix: a shape guide rendered from the Blender model, 2 more credits. The direction errors were not fixed, by the user's choice; the images are used for materials, light and furniture only.</li>
+
+<li><strong>Shell quoting failed on a long edit.</strong> <span class="pill">S4</span> A long inline edit command ended with <code>/usr/bin/bash: -c: line 119: unexpected EOF while looking for matching `''</code> (exit code 2). The agent moved the edit into a script file in the scratchpad. The same error class stopped the first attempt to append part of this document, with the same fix.</li>
+
+<li><strong>A name clash in material().</strong> <span class="pill">S4</span> The first build with textures stopped after 4 s: <code>TypeError: material() got multiple values for argument 'rough'</code> and <code>Error: script failed, file: 'pagoda_blender/build.py', exiting.</code> The new <code>material()</code> had a <code>rough</code> parameter, and the texture call also passed <code>rough=(...)</code>. Fix: rename the parameter to <code>flat_rough</code>.</li>
+
+<li><strong>Textures too dark and too orange.</strong> <span class="pill">S4</span> The measured mean colours are in section 4, step 2. Fix: blend 25% or 50% of the texture with a plain colour (<code>keep</code>). This was a choice, and the report says so.</li>
+
+<li><strong>Doors overlapped the tatami edging.</strong> <span class="pill">S4</span> The door check on the full house gave <code>DOORHITS 256 door parts, 14 hits {('door', 'furn_tatami_heri'): (4, [[8.85, 3.4, 12.63], [9.72, 3.4, 12.63]]), ('door_lattice', 'furn_tatami_heri'): (10, [[9.72, 3.4, 12.63], [9.75, 3.4, 12.63]])}</code>. The 3 cm lift from session 3 cleared the mats but not their edging. Fix: the lift became 0.034 m. Later check: 256 door parts, 0 hits.</li>
+
+<li><strong>The film camera passes through floor slabs.</strong> <span class="pill">S4</span> <span class="pill h">kept</span> The path check before the render reported:
+<pre><code>PATH ceil_board 5 [22.79, 25.42, 28.25, 28.29, 30.79]
+PATH ita 2 [22.83, 22.88]
+PATH slab3S 1 [25.5]
+PATH slab4S 1 [28.33]
+PATH slab5S 1 [30.88]</code></pre>
+These are the 4 rises between floors. The agent accepted them. The result is 6 black frames (mean below 12 of 255): 0549, 0612&ndash;0613, 0681 and 0741&ndash;0742, at 22.8, 25.5, 28.3 and 30.8 s. A sheet of the neighbour frames showed that each one is the camera inside a slab, for 1 to 2 frames (42 to 83 ms). The agent asked the user whether to keep them or render the 4 rises again (about 20 to 40 frames, at about 14 s each). The user has not answered. The pushed film has them.</li>
+
+<li><strong>The counter test failed on picture sizes.</strong> <span class="pill">S4</span> The counter pictures are 1920x1080, and the pagoda film frames are 1280x720. When the agent adapted <code>hud.py</code> from the courtyard house, it changed the ffmpeg filter to scale the counter to the frame: <code>[1][0]scale2ref=w=iw:h=ih[h][f];[f][h]overlay=0:0:format=auto:shortest=1,format=yuv420p</code>. The first test of the counter pictures then ended with <code>ValueError: images do not match</code> in <code>Image.alpha_composite</code>, because the test frame was smaller than the counter. The agent tested again on a frame upscaled to 1920x1080, and that test passed. The <code>scale2ref</code> filter caused the next fault.</li>
+
+<li><strong>The MP4 lost 4 frames.</strong> <span class="pill">S5</span> The first <code>film_silent.mp4</code> reported <code>nb_frames=884</code> and a duration of 36.833333 s, against 888 PNG files. A separate ffmpeg test to the null output kept only 881 of 888. The cause was <code>scale2ref</code> with <code>shortest=1</code>. The fix reads the frame size from <code>f_0001.png</code> and uses a plain <code>scale</code> (section 4, step 4). Both MP4 files were made again: 888 of 888 frames, 37.000000 s.
+<div class="rule">Count the frames in the MP4, not in the folder. A clean ffmpeg exit does not prove that every frame is in the file.</div></li>
+
+<li><strong>Claude Code stopped the render wrapper 3 times for low memory.</strong> <span class="pill">S4</span> <span class="pill">S5</span> <span class="pill m">harness</span> Each time the notice said: &ldquo;Background command &quot;Render the whole film in the background&quot; was stopped because the system is running low on memory&rdquo; (the walk notices name their own tasks). The notice adds: &ldquo;This is not a failure of the command. &hellip; Do not start it again on your own&rdquo;. Each time, Claude Code stopped only the bash wrapper. The Blender child process kept rendering.
+<div class="tbl"><table>
+<tr><th>Render</th><th>Notice</th><th>Blender PID</th><th>State at the notice</th><th>Result</th></tr>
+<tr><td>First film</td><td>11-30 01:35</td><td>22188</td><td>834 files at 01:35, the last one in progress</td><td>888 frames, none empty</td></tr>
+<tr><td>Walk version 1</td><td>11-30 05:00</td><td>30416</td><td>894 frames; free RAM 4149 MB of 32436; Blender working set 4864 MB</td><td>2718 frames at about 09:00, 0 dark</td></tr>
+<tr><td>Walk version 2</td><td>11-30 10:33</td><td>16308</td><td>0 frames; free RAM 1516 MB; the largest other program used 6832 MB</td><td>Still rendering. At 11:51: 592 frames, free RAM 4128 MB</td></tr>
+</table></div>
+A wrong conclusion was near each time: &ldquo;the render is dead, start it again&rdquo;. A second Blender would have used about twice the memory and written the same frames. The agent checked the process list first, did not start a second render, did not stop any of the user's programs, and started a second background task that waits for the known Blender PID. In session 4 the user interrupted that wait command and asked for a handoff instead. The agent saved the lesson as the memory file <code>killed-notice-child-alive.md</code>. The notice also names a setting to turn this off, <code>CLAUDE_CODE_DISABLE_BG_SHELL_PRESSURE_REAP=1</code>. It was not used.
+<div class="rule">A stopped wrapper is not a stopped render. Check the process before you act on the notice.</div></li>
+
+<li><strong>Scripts pointed to the old scratchpad.</strong> <span class="pill">S5</span> Each session has its own temporary folder. The helper scripts of session 4 (<code>run.sh</code>, <code>film.sh</code>, <code>sheet.py</code>, <code>doorcheck.py</code>) still wrote their logs to the session 4 folder. The agent copied them and replaced the paths before the first run. The same command then ended with exit code 1: Pillow could not open a Git Bash path such as <code>/c/Users/&hellip;/film_sheet.png</code>, because Windows Python does not read that form. Fix: <code>cygpath -m</code>.</li>
+
+<li><strong>A HANDOFF rewrite failed, then dropped facts.</strong> <span class="pill">S5</span> The first scripted rewrite of <code>HANDOFF.md</code> raised <code>ValueError: substring not found</code>. The second worked, but the advisor said it had dropped facts. The agent restored them.</li>
+
+<li><strong>The south still showed the wrong things.</strong> <span class="pill">S5</span> The <code>south</code> still is a flat (orthographic) elevation, like the sheet. The forest in front hid the ground floor, and a wedge of the far mountain showed in the top right. Fix: the camera now sees only objects 50 to 75 m away (<code>clip_start=50.0, clip_end=75.0</code> in <code>ortho()</code>).</li>
+
+<li><strong>The first walk draft was too long and too blurred.</strong> <span class="pill">S5</span> The first plan printed <code>WALK 125.5 s, 3011 frames</code>, with looks of about 16.9 s, and the test frames had strong motion blur in the turns. The duration formulas were also wrong; they became length / <code>SPEED</code> / (1 &minus; 0.2) for the eased moves. The look pitch was &minus;4&deg; and became &minus;5&deg; to match the walk. With <code>SPEED</code> 1.3 and <code>TURN</code> 50 the plan became <code>WALK 105.1 s, 2523 frames</code>, and the shutter became 0.25.</li>
+
+<li><strong>No straight way to the tea room window.</strong> <span class="pill">S5</span> The floor 5 ending assumed a straight walk. The run stopped on <code>assert free(W(*LOOK[5], 0.0), W(tx, ty, 0.0), LEVEL[4]), "no straight way to the tea room window"</code>, because partitions stand between the look point and the window. Fix: <code>way()</code>, the grid search, which printed <code>ROUTE floor 5: [(0.45, 2.3), (3.2, 2.8), (1.95, 0.35)]</code>. The plan became <code>WALK 113.2 s, 2718 frames</code>.</li>
+
+<li><strong>The preview was too large to send.</strong> <span class="pill">S5</span> At 06:58 the user asked to see the film. The agent made a preview of the 1910 finished frames (79.6 s). The send failed: &ldquo;32.7 MiB exceeds the 30 MiB upload limit &mdash; send a smaller or compressed copy&rdquo;. The agent opened the preview in the local video player instead. For the final film it made a 1900 kbit/s copy of 24.7 MiB with all 2718 frames.</li>
+
+<li><strong>Plain walls at close range.</strong> <span class="pill">S5</span> <span class="pill h">not fixed</span> The look points on floors 1, 4 and 5 are near walls. In version 1, the floor 5 turn shows a plain wall for about 2 to 4 s (frames w_2281 and w_2395). In version 2, the camera passes a plain wall in the entry hall at about 15 s. This breaks the Blueprint rule &ldquo;The camera never faces a blank wall at close range.&rdquo; The agent offered a fix: move the floor 5 look point or shorten that turn, then render only that part again, about 25 min.</li>
+
+<li><strong>The turns were dizzying.</strong> <span class="pill">S5</span> The user's own review of version 1. Fix: <code>TURN</code> 25 degrees per second (version 2).</li>
+
+<li><strong>The tree that could not be found.</strong> <span class="pill">S5</span> A tree in the garden stood on the flagstone path and hid the house. The first code looked for a tree whose <code>o.location</code> was at the path. It printed <code>HIDE []</code>: nothing matched, because the scattered plant objects are offset from the point where they stand. The kit stores that point as a custom property when it places a plant (<code>e["base"] = (x, y, z)</code> in <code>bkit.py</code>). The second version matched on <code>o["base"]</code> within 0.3 m and printed <code>HIDE ['tree_small_02.012']</code>.
+<div class="rule">Find a scattered asset by the point it stands on (its stored base), not by its object location.</div></li>
+
+<li><strong>Hook and context faults.</strong> <span class="pill m">harness</span> At every start a hook failed: &ldquo;SessionStart:startup hook failed &mdash; Hook output looks like a JSON object but is not valid JSON &mdash; JSON Parse error: Expected '}'.&rdquo; In session 4, three <code>UserPromptSubmit</code> hooks &ldquo;timed out after 10s&rdquo;, &ldquo;after 5s&rdquo; and &ldquo;after 30s&rdquo;, and their output was discarded. Session 4 was &ldquo;Compacted while idle&rdquo; during the film render. Session 5 ran out of context at 04:12 and continued from a written summary. Facts that the summary left out had to be read back from the JSONL file.</li>
+</ol>
+
+<!-- ============================================================ 7 -->
+<h2 id="verify">7. Verification</h2>
+
+<h3>What was checked, and how</h3>
+<div class="tbl"><table>
+<tr><th>Claim</th><th>How it was checked</th></tr>
+<tr><td>The sheet can be read without the brief</td><td>A separate agent read only the PNG (session 1). It matched all widths, heights, levels and the 12 written room sizes. The corrected sheet was checked only by the script's room checks and by the agent's own views.</td></tr>
+<tr><td>Floor 4 holds 3 bedrooms</td><td>A script laid out floor 4 and computed the areas: each child's room 4.5 x 2.9 m (13.0 m&sup2;), parents 2.8 x 4.6 m (12.9 m&sup2;), against 11.5 m&sup2; for a double bedroom in the UK space standard.</td></tr>
+<tr><td>The model matches the sheet</td><td><code>CHECK</code> lines in every build (floor widths and levels within 0.01 m), riser asserts, and a side-by-side picture of each plan and its cut (<code>pair1.png</code> to <code>pair5.png</code>), which the user accepted in session 2.</td></tr>
+<tr><td>No door collides</td><td><code>doorcheck.py</code> on the saved <code>pagoda.blend</code>: 256 door parts, 0 hits.</td></tr>
+<tr><td>The film camera is clear except in the rises</td><td>The path check in <code>film.py</code> (item 13 in section 6), then a dark-frame scan of all 888 frames and a sheet of the neighbour frames of each black frame.</td></tr>
+<tr><td>The films are complete</td><td><code>ffprobe</code> frame counts: <code>pagoda_film.mp4</code> 888 of 888, 37.000000 s; <code>pagoda_walk_v1.mp4</code> 2718 of 2718, 113.250000 s. Folder counts: no 0-byte frame.</td></tr>
+<tr><td>The sound level</td><td>ffmpeg <code>volumedetect</code>: <code>mean_volume: -17.4 dB</code>, <code>max_volume: -2.2 dB</code>.</td></tr>
+<tr><td>The walk camera goes through nothing</td><td><code>--pathcheck</code>: version 1, 0 crossed and 1 near pass at 105.29 s; version 2, 0 crossed and 0 near passes.</td></tr>
+<tr><td>The walk film looks right</td><td>19 test frames before the render, and a contact sheet of every 114th frame after it. A dark-frame scan of the 2718 frames found 0.</td></tr>
+<tr><td>The graphics card is enough</td><td>Peak memory from <code>nvidia-smi</code> on every run (section 8).</td></tr>
+</table></div>
+
+<h3>What was not checked</h3>
+<ul>
+<li>No separate agent and no review skill checked the finished house or the films.</li>
+<li><code>watch.py</code> was edited after the interiors and only syntax-checked. It was not run again.</li>
+<li>The sloped stair rails were checked on 2 pictures only. No script checks them for overlap.</li>
+<li><code>HANDOFF.md</code> says the user has not seen the 3 milestone 2 fixes (the 0.8 m door, the floor 5 landing rail, the sloped rails).</li>
+<li>The number of stills: the session 5 report says 17. The folder holds 16 current stills (<code>south</code>, <code>hero</code>, <code>vista</code>, <code>eave</code>, <code>tea</code>, <code>tea_east</code>, <code>living</code>, <code>floor1</code> to <code>floor4</code>, <code>floor1_cut</code> to <code>floor5_cut</code>), and the 17th PNG file is the stale <code>hero_screens_wall.png</code> from 2026-11-29 22:27.</li>
+<li>The &ldquo;90 m&sup2;&rdquo; space figure and the fire rule came from memory and from secondary summaries, not from the current official texts.</li>
+<li>Walk film version 2 was not finished, so it has no frame count, dark-frame scan or contact sheet yet.</li>
+</ul>
+
+<h3>The stills</h3>
+<div class="grid2">
+<figure><img src="img/vista.jpg" alt="The pagoda on the lake shore at sunset with the snow-capped mountain behind it." width="960" height="540" loading="lazy"><figcaption><code>vista</code>: the house, the lake and the mountain due east.</figcaption></figure>
+<figure><img src="img/hero.jpg" alt="Three-quarter view of the five-floor pagoda with cedar shingle roofs and lit windows at sunset." width="960" height="540" loading="lazy"><figcaption><code>hero</code>: the film's main exterior view. It does not show the mountain.</figcaption></figure>
+<figure><img src="img/tea_east.jpg" alt="The tea room's sliding doors open to the deck, framing the pink snow mountain across the lake." width="960" height="540" loading="lazy"><figcaption><code>tea_east</code>: the last view of both films.</figcaption></figure>
+<figure><img src="img/ref_tea_room.jpg" alt="Image-model reference of a tatami tea room open to a lake and a mountain." width="1600" height="905" loading="lazy"><figcaption>The look reference <code>refs/2_tea_room.png</code>, for comparison. It sets materials and light, not shapes.</figcaption></figure>
+<figure><img src="img/living.jpg" alt="Floor 3 living room and library with the central stair, sofas and long windows." width="960" height="540" loading="lazy"><figcaption><code>living</code>: floor 3, the brightest floor.</figcaption></figure>
+<figure><img src="img/floor2.jpg" alt="Floor 2 dining room with a long table, the hearth with a kettle, and the stair." width="960" height="540" loading="lazy"><figcaption><code>floor2</code>: the long table and the hearth with a hook and a kettle.</figcaption></figure>
+<figure><img src="img/floor3_cut.jpg" alt="Top-down cut of floor 3 showing bookshelves, the stair and seating, with a diagonal shadow from the centre to the upper right." width="960" height="540" loading="lazy"><figcaption><code>floor3_cut</code>: the diagonal shadow from the centre to the upper right is a known fault (section 9).</figcaption></figure>
+<figure><img src="img/south.jpg" alt="Flat south elevation of the pagoda against a dark sky, after the camera clip fix." width="960" height="540" loading="lazy"><figcaption><code>south</code>: after the 50 to 75 m clip fix.</figcaption></figure>
+</div>
+
+<!-- ============================================================ 8 -->
+<h2 id="costs">8. Costs and limits</h2>
+
+<h3>Money and credits</h3>
+<ul>
+<li><strong>Higgsfield:</strong> 10 credits in total. 8 credits for 4 reference images (2 each, 2k, high), then 2 credits for the replacement exterior. The user approved each price before the call.</li>
+<li><strong>fal.ai:</strong> 0. The user offered it (&ldquo;you can use fal.ai too. i have credits. api key in ./.env&rdquo;). The agent read the price but made no generation call, and it did not open the <code>.env</code> file.</li>
+<li><strong>ElevenLabs:</strong> 0. No key was set, and the music call is disabled in code.</li>
+<li><strong>Claude:</strong> this document has no token or cost figures for the Claude sessions.</li>
+</ul>
+
+<h3>Graphics memory (RTX 3050 Laptop, 4096 MiB)</h3>
+<div class="tbl"><table>
+<tr><th>Run</th><th>Peak MiB</th><th>Note</th></tr>
+<tr><td>Milestone 1, clay shell</td><td>2349</td><td>1544 in use before the run</td></tr>
+<tr><td>Milestone 2 with the <code>watch.py</code> window open</td><td>3850</td><td>2699 in use before; the closest to the limit</td></tr>
+<tr><td>Milestone 3, plain colours / textures, 960x540</td><td>1291 / 1368</td><td></td></tr>
+<tr><td>Milestone 3, textures, 1920x1080, 2 runs</td><td>1976 / 2177</td><td></td></tr>
+<tr><td>First build with interiors and setting</td><td>2632</td><td></td></tr>
+<tr><td>Film test frames at 1280x720</td><td>2926</td><td>Recorded as the film peak</td></tr>
+<tr><td>Final stills, 960x540</td><td>2684</td><td>6070 parts</td></tr>
+<tr><td>Walk version 1 render</td><td>2725</td><td>At 05:01, 98% GPU use</td></tr>
+<tr><td>Walk version 2 test runs</td><td>2555 to 2688</td><td></td></tr>
+</table></div>
+<p>The card never ran out of graphics memory. The <code>--noblur</code> option, kept as a fallback, was not needed. The limit that stopped work was system memory: Claude Code stopped the render wrappers 3 times (section 6, item 16).</p>
+
+<h3>Time</h3>
+<ul>
+<li>Session 1 lasted about 2 h (17:09 to 19:11). The step that wrote the sheet, the brief and the blind check took 16 min 39 s.</li>
+<li>Session 4, the turn that started with the order of 22:38: 1 h 0 min 48 s of agent work, until 23:39. The film render started inside that turn, at 23:33.</li>
+<li>First film render: 8108.5 s for 888 frames. Walk version 1: about 5 h 48 min for 2718 frames (03:12 to about 09:00). Walk version 2: about 9.5 h estimated for 4818 frames.</li>
+<li>Set-up before the first frame: 55.1 s (film), 269.2 s (walk version 1), 460 to 528 s (walk version 2).</li>
+</ul>
+
+<h3>Other limits met</h3>
+<ul>
+<li>The chat upload limit of 30 MiB (section 6, item 22).</li>
+<li>Context size: the &ldquo;Coach&rdquo; hook reported about 289k tokens in session 1, 217k in session 2, 262k in session 3, 236k in session 4 and 179k in session 5. Session 5 ran out of context once.</li>
+<li>Disk: the rendered frames take about 5.3 GB. They are not in the repository.</li>
+</ul>
+
+<!-- ============================================================ 9 -->
+<h2 id="stand">9. Where things stand</h2>
+
+<h3>Delivered</h3>
+<ul>
+<li><a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_film.mp4">pagoda_film.mp4</a>: 37.0 s, 1280x720, 24 fps, 888 frames, with the parts counter and sound.</li>
+<li><a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_walk_v1.mp4">pagoda_walk_v1.mp4</a>: 113.25 s, 1280x720, 24 fps, 2718 frames, no counter, no sound.</li>
+<li>The code to make both again: <code>draw_pagoda.py</code> and <code>pagoda_blender/*.py</code>. The run commands are in section 4. The stills in <code>pagoda_blender/out/</code>. The look references in <code>refs/</code>.</li>
+</ul>
+
+<h3>Not finished, and why</h3>
+<div class="tbl"><table>
+<tr><th>Item</th><th>Why it stopped</th><th>What unblocks it</th></tr>
+<tr><td>Walk film version 2 (200.8 s, 4818 frames)</td><td>Rendering; estimated end about 19:55 on 11-30</td><td>Check the frames, make <code>pagoda_walk.mp4</code> and a copy under 30 MiB (about 1000 kbit/s), add it in a second commit. The films stand without it.</td></tr>
+<tr><td>6 black frames in the first film</td><td>Waiting for the user's choice</td><td>Keep, or render the 4 rises again (about 20 to 40 frames).</td></tr>
+<tr><td>Plain walls in both walk films</td><td>Found after the renders</td><td>Move the look points or shorten the turns, then render those parts again.</td></tr>
+<tr><td>Diagonal shadow in <code>floor1_cut</code> to <code>floor3_cut</code></td><td>Not fixed</td><td>A part above the cut is hidden from the camera but not from the sun. Hide it from the sun as well.</td></tr>
+<tr><td>Hearth flue, deck-over-roof support joint, rafter ends under the eaves</td><td>Not designed; the brief listed the first 2 as open</td><td>Design work in <code>build.py</code>.</td></tr>
+<tr><td>Plain utility room, WC and storage; simple mountain, hills and far forest</td><td>Kept simple for time and graphics memory</td><td>More detail in <code>interior.py</code> and <code>setting.py</code>.</td></tr>
+<tr><td>Music</td><td>Paid service; no approved price</td><td>An approved price, then <code>--music</code> or an ElevenLabs key.</td></tr>
+<tr><td>Independent review</td><td>Not done</td><td>A separate agent or the user reviews the films and stills.</td></tr>
+</table></div>
+
+<h3>Knowledge saved for the next session</h3>
+<ul>
+<li><code>HANDOFF.md</code>: the current state, the verified numbers, the run commands, the open items, and how to rebuild the temporary scripts (<code>run.sh</code>, <code>film.sh</code>, <code>walk.sh</code>, <code>sheet.py</code>, <code>doorcheck.py</code>).</li>
+<li><code>pagoda-brief.md</code>: the design record up to 2026-11-29 18:49. Later choices are only in <code>HANDOFF.md</code>.</li>
+<li>3 memory files for this project: <code>one-issue-at-a-time.md</code> (&ldquo;one open issue and one question per reply, then wait&rdquo;), <code>work-faster.md</code> (&ldquo;decide small items, build, show pictures, ask only what matters&rdquo;), and <code>killed-notice-child-alive.md</code> (&ldquo;after a low-memory &lsquo;killed&rsquo; notice, check processes first&rdquo;).</li>
+<li>The user's publishing request also asks for a <code>README.md</code> that names the YouTube video and the Blueprint repository as references.</li>
+</ul>
+
+<h3>Next steps (options, not promises)</h3>
+<ol>
+<li>When walk version 2 finishes: check it, encode it, push it as a second commit, and link it here.</li>
+<li>Decide on the 6 black frames.</li>
+<li>Fix the plain-wall moments in the walk films.</li>
+<li>Ask a separate agent to review the films against the brief and the Blueprint rules.</li>
+</ol>
+
+<footer>
+<p>Written 2026-11-30 by a Claude Code subagent (Opus 5.5), with the <code>dev-journey</code> method, from the terminal captures, the 5 session transcripts and the project files. It is served from the <code>docs/</code> folder of <a href="https://github.com/az9713/blueprint-demo">az9713/blueprint-demo</a> with GitHub Pages.</p>
+<p>References: the video <a href="https://www.youtube.com/watch?v=N-vO8lhdxS4">https://www.youtube.com/watch?v=N-vO8lhdxS4</a> and the Blueprint repository <a href="https://github.com/Nyxera0x/blueprint">https://github.com/Nyxera0x/blueprint</a> (MIT; <code>bkit.py</code>, <code>film.py</code>, <code>hud.py</code>, <code>score.py</code>, <code>sfx/</code>, <code>tools/</code> and <code>fetch_assets.py</code> are copies or adaptations from it). Textures and plants: Poly Haven, CC0. Look references: made with Higgsfield for this project.</p>
+</footer>
+
+</main>
+</body>
+</html>

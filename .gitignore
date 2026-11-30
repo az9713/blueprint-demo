@@ -1,0 +1,25 @@
+# allowlist: only these paths go to the repo (not .env, HANDOFF.md, .ignore/, transcript.txt, rendered frames)
+/*
+!/.gitignore
+!/README.md
+!/draw_pagoda.py
+!/pagoda-blueprint.png
+!/pagoda-brief.md
+!/refs/
+!/docs/
+!/pagoda_blender/
+/pagoda_blender/*
+!/pagoda_blender/*.py
+!/pagoda_blender/SKILL.md
+!/pagoda_blender/LICENSE
+!/pagoda_blender/pagoda.json
+!/pagoda_blender/timeline.json
+!/pagoda_blender/sfx/
+!/pagoda_blender/tools/
+!/pagoda_blender/out/
+/pagoda_blender/out/*
+!/pagoda_blender/out/*.png
+/pagoda_blender/out/hero_screens_wall.png
+!/pagoda_blender/out/pagoda_film.mp4
+!/pagoda_blender/out/pagoda_walk_v1.mp4
+__pycache__/
