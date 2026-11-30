@@ -41,7 +41,7 @@ code, kbd, pre {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   font-size: 0.86em;
 }
-code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.05em 0.35em; color: var(--text); overflow-wrap: anywhere; }
+code { background: var(--code-bg); border: 1px solid var(--border); border-radius: 4px; padding: 0.1em 0.4em; color: var(--text); overflow-wrap: anywhere; }
 pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; overflow-x: auto; color: var(--text); line-height: 1.5; }
 pre code { background: none; border: 0; padding: 0; overflow-wrap: normal; }
 blockquote { margin: 1em 0; padding: 10px 16px; border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 8px 8px 0; color: var(--text); }
@@ -58,7 +58,7 @@ nav.toc li { margin: 2px 0; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin: 16px 0; }
 .note { border-left: 3px solid var(--accent-2); }
 .warn { border-left: 3px solid var(--accent); }
-.rule { background: var(--card); border: 1px dashed var(--accent); border-radius: 8px; padding: 8px 14px; color: var(--text); margin: 14px 0; font-weight: 600; }
+.rule { background: var(--card); border: 1px dashed var(--accent); border-radius: 8px; padding: 12px 16px; color: var(--text); margin: 14px 0; font-weight: 600; }
 .rule::before { content: "Rule learned: "; color: var(--accent); }
 .tbl { overflow-x: auto; margin: 14px 0; border: 1px solid var(--border); border-radius: 8px; }
 table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.92rem; }
@@ -76,7 +76,7 @@ figcaption { color: var(--muted); font-size: 0.88rem; margin-top: 6px; }
 .diagram svg { display: block; width: 100%; min-width: 720px; height: auto; }
 ol.issues > li { margin: 0 0 1em; }
 ol.issues > li > strong:first-child { color: var(--text); }
-.pill { display: inline-block; font-size: 0.75rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); margin-left: 4px; vertical-align: 1px; }
+.pill { display: inline-block; font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); margin-left: 4px; vertical-align: 1px; }
 .pill.h { border-color: var(--accent); color: var(--accent); }
 .pill.m { border-color: var(--accent-2); color: var(--accent-2); }
 footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.88rem; }
@@ -171,7 +171,7 @@ footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--border
 <li><strong>Session transcripts.</strong> The JSONL files of the 5 sessions give exact timestamps, tool inputs, error text and the models. Session 5 has no terminal capture. Its story here comes only from its JSONL file, including the summary that Claude Code wrote when it compacted the session at 04:12.</li>
 <li><strong>Project files.</strong> <code>HANDOFF.md</code> (the verified numbers), <code>pagoda-brief.md</code> (the design record up to 18:49 on 11-29), the code, and the pictures.</li>
 <li><strong>Local records.</strong> <code>HANDOFF.md</code>, the terminal captures, the session transcripts and the memory files stay on the user's computer. They are not in the repository.</li>
-<li><strong>Not available.</strong> The advisor's replies are stored encrypted in the JSONL files. This document reports only what the agent did after an advisor call, not what the advisor said.</li>
+<li><strong>Advisor replies:</strong> the advisor's replies are stored encrypted in the JSONL files. This document reports only what the agent did after an advisor call, not what the advisor said.</li>
 </ul>
 <p>Paths in this document are relative to the project folder. <code>&lt;scratchpad&gt;</code> means the session's temporary folder under the user's <code>AppData\Local\Temp\claude\</code>.</p>
 
@@ -248,8 +248,8 @@ footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--border
 <h3>What was deliberately not built</h3>
 <ul>
 <li><strong>No music track.</strong> ElevenLabs music costs credits. <code>api_key()</code> in <code>tools/music.py</code> now returns <code>None</code> and says why. The score makes its own background sound.</li>
-<li><strong>No counter and no sound in the walk film.</strong> <code>score.py</code> follows the events of the first film's timeline, and the walk film has no such events.</li>
-<li><strong>No Blueprint install.</strong> See section 2.</li>
+<li><strong>Walk film sound:</strong> the walk film has no counter and no sound, because <code>score.py</code> follows the events of the first film's timeline, and the walk film has no such events.</li>
+<li><strong>Blueprint as a document:</strong> the skill was read as a file and not installed. See section 2.</li>
 <li><strong>Simple far scenery.</strong> The mountain, the hills and the far forest are simple shapes, to save graphics memory. The brief asked for few trees for the same reason: Poly Haven conifers have 2 to 7 million polygons each, as <code>SKILL.md</code> says.</li>
 </ul>
 
