@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Pagoda House Films</title>
+<meta name="description" content="The three pagoda house films, rendered with Blender from one blueprint sheet: the build film and two walk films.">
+<style>
+:root { --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --text-2: #cbd5e1; --muted: #94a3b8; --accent: #fb923c; --border: #334155; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 1.8rem; margin: 0 0 8px; }
+h2 { font-size: 1.25rem; margin: 0 0 4px; }
+p { color: var(--text-2); margin: 0 0 12px; }
+a { color: var(--accent); }
+section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 24px 0; }
+video { display: block; width: 100%; height: auto; border-radius: 8px; background: #000; margin-top: 8px; }
+.meta { color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Pagoda house films</h1>
+<p>Claude Code turned one blueprint sheet into a 3D house in Blender and rendered these films. The copies here are
+compressed for the web (H.264, 1.1 to 1.4 Mbit/s). The full-quality files are in the
+<a href="https://github.com/az9713/blueprint-demo/tree/main/pagoda_blender/out">repository</a>. How they were made:
+<a href="index.html">development journey</a>.</p>
+
+<section id="walk">
+<h2>Walk film, version 2</h2>
+<p class="meta">200.75 s, 1280x720, 24 fps, with music</p>
+<p>A visitor walks in from the garden path, through the front door, up the central stair, and looks around each
+floor at 25&deg;/s. It ends at the tea room window. Music: ElevenLabs Music, calm Japanese instrumental.</p>
+<video controls preload="metadata" poster="films/walk_poster.jpg" src="films/pagoda_walk.mp4"></video>
+</section>
+
+<section id="build">
+<h2>Build film</h2>
+<p class="meta">37.0 s, 1280x720, 24 fps, with sound</p>
+<p>The house builds itself on top of the blueprint sheet, with a counter of the 5730 parts. Then the camera rises
+through the 5 floors.</p>
+<video controls preload="metadata" poster="films/film_poster.jpg" src="films/pagoda_film.mp4"></video>
+</section>
+
+<section id="walk-v1">
+<h2>Walk film, version 1</h2>
+<p class="meta">113.25 s, 1280x720, 24 fps, no sound</p>
+<p>The first walk: it starts inside and turns at 50&deg;/s. The user found the turns too fast, which led to version 2.</p>
+<video controls preload="metadata" poster="films/walk_v1_poster.jpg" src="films/pagoda_walk_v1.mp4"></video>
+</section>
+</main>
+</body>
+</html>

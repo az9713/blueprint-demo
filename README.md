@@ -8,16 +8,27 @@ shoji, roof panels and furniture. Blender renders each film frame by frame, and 
 
 ## The films
 
+**Play them in the browser: https://az9713.github.io/blueprint-demo/films.html** (compressed copies, 1.1 to 1.4 Mbit/s).
+
+| [![Walk film version 2](docs/films/walk_poster.jpg)](https://az9713.github.io/blueprint-demo/films.html#walk) | [![Build film](docs/films/film_poster.jpg)](https://az9713.github.io/blueprint-demo/films.html#build) | [![Walk film version 1](docs/films/walk_v1_poster.jpg)](https://az9713.github.io/blueprint-demo/films.html#walk-v1) |
+|---|---|---|
+| [Walk film v2 (with music)](https://az9713.github.io/blueprint-demo/films.html#walk) | [Build film](https://az9713.github.io/blueprint-demo/films.html#build) | [Walk film v1](https://az9713.github.io/blueprint-demo/films.html#walk-v1) |
+
+The full-quality files:
+
 | Film | Length | What it shows |
 |---|---|---|
 | [`pagoda_film.mp4`](pagoda_blender/out/pagoda_film.mp4) | 37.0 s, 888 frames | The house builds itself on top of the blueprint sheet. A counter in the top left shows each part as it goes into place (5730 parts). Then the camera goes in through the garden window and rises through the 5 floors. Sound comes from `score.py`. |
 | [`pagoda_walk_v1.mp4`](pagoda_blender/out/pagoda_walk_v1.mp4) | 113.3 s, 2718 frames | A visitor's walk. The camera looks around floor 1, climbs the central spiral stair, and looks around each floor at 50°/s. It ends at the tea room window, which looks at the mountain. No sound. |
-| [`pagoda_walk.mp4`](pagoda_blender/out/pagoda_walk.mp4) | 200.75 s, 4818 frames | Walk film version 2. The user found the 50°/s turns of version 1 too fast and dizzying. So version 2 turns at 25°/s and starts outside, on the stone path to the front door. Then it follows the same route as version 1. No sound. |
+| [`pagoda_walk.mp4`](pagoda_blender/out/pagoda_walk.mp4) | 200.75 s, 4818 frames | Walk film version 2. The user found the 50°/s turns of version 1 too fast and dizzying. So version 2 turns at 25°/s and starts outside, on the stone path to the front door. Then it follows the same route as version 1. Music: ElevenLabs Music (calm Japanese instrumental, AAC 64 kbit/s in this file). |
 
 All films are 1280x720 at 24 fps, rendered with Cycles at 24 samples. GitHub may not play an MP4 in the page.
 If it does not, use "View raw" to download the file.
 
-`pagoda_walk.mp4` is 98.2 MiB, near the GitHub limit of 100 MiB for one file. `pagoda_blender/walk.py` is the
+`pagoda_walk.mp4` is 99.8 MiB, just under the GitHub limit of 100 MiB for one file. The video stream is the crf 18
+render, copied as it is. The music track is `walk_music.mp3` from ElevenLabs Music (202.3 s), slowed by 4%
+(`atempo=0.96`) so that its last chord lasts to the end of the film, then set to -16 LUFS. The composition plan is in
+`docs/films/walk_plan.json`. `pagoda_blender/walk.py` is the
 version 2 code. To render version 1 again, set `TURN = 50.0` and remove the entry part.
 
 ## Development journey

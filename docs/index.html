@@ -93,7 +93,7 @@ footer { margin-top: 60px; padding-top: 16px; border-top: 1px solid var(--border
 <div class="meta">
 <dl>
 <dt>Dates</dt><dd>2026-11-29 17:09 to 2026-11-30 about 11:58, local time (UTC&minus;8). All times in this document are local time.</dd>
-<dt>Deliverables</dt><dd><a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_film.mp4">pagoda_film.mp4</a> (37.0 s, 888 frames, with sound) and <a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_walk_v1.mp4">pagoda_walk_v1.mp4</a> (113.25 s, 2718 frames, no sound) and <a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_walk.mp4">pagoda_walk.mp4</a> (walk film version 2: 200.75 s, 4818 frames, no sound), in the repository <a href="https://github.com/az9713/blueprint-demo">az9713/blueprint-demo</a>.</dd>
+<dt>Deliverables</dt><dd><a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_film.mp4">pagoda_film.mp4</a> (37.0 s, 888 frames, with sound) and <a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_walk_v1.mp4">pagoda_walk_v1.mp4</a> (113.25 s, 2718 frames, no sound) and <a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_walk.mp4">pagoda_walk.mp4</a> (walk film version 2: 200.75 s, 4818 frames, with music), in the repository <a href="https://github.com/az9713/blueprint-demo">az9713/blueprint-demo</a>.</dd>
 <dt>First brief</dt><dd>&ldquo;i want to try output blueprint but i do not have a blueprint to start with. can you help me create a blueprint artifact for &quot;blueprint&quot;&rdquo; (the user, 2026-11-29 17:16, verbatim).</dd>
 <dt>Method</dt><dd><a href="https://github.com/Nyxera0x/blueprint">Nyxera0x/blueprint</a>, commit <code>2d3463e</code> (2026-11-24), MIT licence. A copy of its method file is <code>pagoda_blender/SKILL.md</code>.</dd>
 <dt>Inspiration</dt><dd>The Chase AI video <a href="https://www.youtube.com/watch?v=N-vO8lhdxS4">&ldquo;10 GitHub repos that turn Claude into a design god&rdquo;</a>. Blueprint is pick 10, at 9:26.</dd>
@@ -480,6 +480,7 @@ CHECK parts: 6070</code></pre>
 <li>One tree, <code>tree_small_02.012</code>, stood on the path and hid the house in the first test still. It is hidden in the walk film only.</li>
 </ul>
 <p>Version 2 is 200.8 s, 4818 frames. Its path check gave 0 parts crossed and 0 near passes. The render started at 10:32. At 11:51 it had 592 frames at about 6.8 s each, with an estimated end at about 19:55. The first frame was written at 10:44 and the last at 20:19: 9 h 35 min, about 7.2 s per frame. A dark-frame scan of all 4818 frames found 0 (darkest mean 58.0, limit 12). ffmpeg at <code>-crf 18</code> made <code>pagoda_walk.mp4</code>: 4818 frames, 200.75 s, 102,923,678 bytes (98.2 MiB, under the GitHub limit of 100 MiB for one file). A copy at <code>-b:v 1000k -maxrate 1300k -bufsize 2000k</code> is 23.6 MiB, small enough to send in the chat.</p>
+<p>Music, added on 11-30 at the user's request after a price approval (about 2,500 credits, at most 2 tries): one ElevenLabs Music call with a 5-section composition plan that follows the walk (garden path, floor 1, the climb, the upper floors, the tea room window), calm Japanese instrumental, 202.3 s. The track went silent at 192.7 s, about 8 s before the film ends. A 4% slow-down (<code>atempo=0.96</code>) moved its last chord to the end, which saved a second paid call. The user asked to leave the plain-wall views as they are. The video stream was copied without a new encode; the AAC track is 64 kbit/s so the file stays under GitHub's 100 MiB limit (104,654,572 bytes). Web copies of all 3 films play on the <a href="films.html">films page</a>.</p>
 
 <div class="grid2">
 <figure>
@@ -706,7 +707,7 @@ A wrong conclusion was near each time: &ldquo;the render is dead, start it again
 <ul>
 <li><a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_film.mp4">pagoda_film.mp4</a>: 37.0 s, 1280x720, 24 fps, 888 frames, with the parts counter and sound.</li>
 <li><a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_walk_v1.mp4">pagoda_walk_v1.mp4</a>: 113.25 s, 1280x720, 24 fps, 2718 frames, no counter, no sound.</li>
-<li><a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_walk.mp4">pagoda_walk.mp4</a> (walk film version 2): 200.75 s, 1280x720, 24 fps, 4818 frames, turns at 25&deg;/s, entry from outside, no counter, no sound.</li>
+<li><a href="https://github.com/az9713/blueprint-demo/blob/main/pagoda_blender/out/pagoda_walk.mp4">pagoda_walk.mp4</a> (walk film version 2): 200.75 s, 1280x720, 24 fps, 4818 frames, turns at 25&deg;/s, entry from outside, no counter, ElevenLabs music.</li>
 <li>The code to make all 3 again: <code>draw_pagoda.py</code> and <code>pagoda_blender/*.py</code>. The run commands are in section 4. The stills in <code>pagoda_blender/out/</code>. The look references in <code>refs/</code>.</li>
 </ul>
 
@@ -717,7 +718,7 @@ A wrong conclusion was near each time: &ldquo;the render is dead, start it again
 <tr><td>Diagonal shadow in <code>floor1_cut</code> to <code>floor3_cut</code></td><td>Not fixed</td><td>A part above the cut is hidden from the camera but not from the sun. Hide it from the sun as well.</td></tr>
 <tr><td>Hearth flue, deck-over-roof support joint, rafter ends under the eaves</td><td>Not designed; the brief listed the first 2 as open</td><td>Design work in <code>build.py</code>.</td></tr>
 <tr><td>Plain utility room, WC and storage; simple mountain, hills and far forest</td><td>Kept simple for time and graphics memory</td><td>More detail in <code>interior.py</code> and <code>setting.py</code>.</td></tr>
-<tr><td>Music</td><td>Paid service; no approved price</td><td>An approved price, then <code>--music</code> or an ElevenLabs key.</td></tr>
+<tr><td>Music for the first film</td><td>The first film has the sound of <code>score.py</code> only. The walk film version 2 has ElevenLabs music.</td><td>An approved price, then an ElevenLabs track for the first film.</td></tr>
 <tr><td>Independent review</td><td>Not done</td><td>A separate agent or the user reviews the films and stills.</td></tr>
 </table></div>
 

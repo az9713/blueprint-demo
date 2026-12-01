@@ -1,0 +1,97 @@
+{
+ "positive_global_styles": [
+  "calm Japanese instrumental",
+  "koto",
+  "shakuhachi",
+  "soft piano",
+  "warm string pads",
+  "slow tempo",
+  "peaceful",
+  "evening light",
+  "instrumental"
+ ],
+ "negative_global_styles": [
+  "vocals",
+  "singing",
+  "drums",
+  "heavy percussion",
+  "electronic",
+  "synth bass",
+  "silence",
+  "fade out",
+  "abrupt stop"
+ ],
+ "sections": [
+  {
+   "section_name": "Garden path",
+   "positive_local_styles": [
+    "quiet opening",
+    "soft koto phrases",
+    "gentle wind texture"
+   ],
+   "negative_local_styles": [
+    "silence",
+    "drop out"
+   ],
+   "duration_ms": 20900,
+   "lines": []
+  },
+  {
+   "section_name": "First floor",
+   "positive_local_styles": [
+    "warm pads enter",
+    "soft piano melody",
+    "steady and calm"
+   ],
+   "negative_local_styles": [
+    "silence",
+    "drop out"
+   ],
+   "duration_ms": 23500,
+   "lines": []
+  },
+  {
+   "section_name": "Climbing",
+   "positive_local_styles": [
+    "shakuhachi melody",
+    "koto arpeggios",
+    "gently rising"
+   ],
+   "negative_local_styles": [
+    "silence",
+    "drop out"
+   ],
+   "duration_ms": 75500,
+   "lines": []
+  },
+  {
+   "section_name": "Upper floors",
+   "positive_local_styles": [
+    "fuller strings",
+    "koto and piano together",
+    "growing warmth"
+   ],
+   "negative_local_styles": [
+    "silence",
+    "drop out"
+   ],
+   "duration_ms": 47600,
+   "lines": []
+  },
+  {
+   "section_name": "Tea room window",
+   "positive_local_styles": [
+    "opens out",
+    "full warm strings",
+    "shakuhachi over the mountain view",
+    "resolves on a long final chord"
+   ],
+   "negative_local_styles": [
+    "silence",
+    "drop out"
+   ],
+   "duration_ms": 34750,
+   "lines": []
+  }
+ ]
+}
