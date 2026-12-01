@@ -1,7 +1,9 @@
-# Blueprint demo: a 5-floor pagoda house, from one drawing to two films
+# Floorplan to 3D tour: a 5-floor pagoda house, from one drawing to a walk-through film
 
-This repo is a test of the **Blueprint** method. Claude Code turned one blueprint sheet into a 3D house in Blender, then
-into two films. No part of the house was modelled by hand. Python scripts make every part: posts, boards, tatami,
+This repo is a test of the **blueprint** skill ([Nyxera0x/blueprint](https://github.com/Nyxera0x/blueprint)), a
+Claude Code skill for building a 3D scene in Blender from code. Claude Code followed the skill (copied here as
+`pagoda_blender/SKILL.md`) to turn one blueprint sheet into a 3D house, then into three films: a build film and two
+walk-through tours. No part of the house was modelled by hand. Python scripts make every part: posts, boards, tatami,
 shoji, roof panels and furniture. Blender renders each film frame by frame, and ffmpeg joins the frames into an MP4.
 
 [![The pagoda house at sunset](pagoda_blender/out/hero.png)](pagoda_blender/out/pagoda_film.mp4)
@@ -14,11 +16,11 @@ Everything starts from this one sheet. `draw_pagoda.py` draws it, and the number
 
 ## The films
 
-**Play them in the browser: https://az9713.github.io/blueprint-demo/films.html** (compressed copies, 1.1 to 1.4 Mbit/s).
+**Play them in the browser: https://az9713.github.io/floorplan-to-3d-tour/films.html** (compressed copies, 1.1 to 1.4 Mbit/s).
 
-| [![Walk film version 2](docs/films/walk_poster.jpg)](https://az9713.github.io/blueprint-demo/films.html#walk) | [![Build film](docs/films/film_poster.jpg)](https://az9713.github.io/blueprint-demo/films.html#build) | [![Walk film version 1](docs/films/walk_v1_poster.jpg)](https://az9713.github.io/blueprint-demo/films.html#walk-v1) |
+| [![Walk film version 2](docs/films/walk_poster.jpg)](https://az9713.github.io/floorplan-to-3d-tour/films.html#walk) | [![Build film](docs/films/film_poster.jpg)](https://az9713.github.io/floorplan-to-3d-tour/films.html#build) | [![Walk film version 1](docs/films/walk_v1_poster.jpg)](https://az9713.github.io/floorplan-to-3d-tour/films.html#walk-v1) |
 |---|---|---|
-| [Walk film v2 (with music)](https://az9713.github.io/blueprint-demo/films.html#walk) | [Build film](https://az9713.github.io/blueprint-demo/films.html#build) | [Walk film v1](https://az9713.github.io/blueprint-demo/films.html#walk-v1) |
+| [Walk film v2 (with music)](https://az9713.github.io/floorplan-to-3d-tour/films.html#walk) | [Build film](https://az9713.github.io/floorplan-to-3d-tour/films.html#build) | [Walk film v1](https://az9713.github.io/floorplan-to-3d-tour/films.html#walk-v1) |
 
 The full-quality files:
 
@@ -39,7 +41,7 @@ version 2 code. To render version 1 again, set `TURN = 50.0` and remove the entr
 
 ## Development journey
 
-The full story of the build is at **https://az9713.github.io/blueprint-demo/**. It covers the decisions, the tools, what
+The full story of the build is at **https://az9713.github.io/floorplan-to-3d-tour/**. It covers the decisions, the tools, what
 went wrong and how it was fixed. It also explains how Claude Code, the Blueprint skill, Blender and ffmpeg worked
 together.
 
@@ -48,7 +50,7 @@ together.
 ```
 draw_pagoda.py ──> pagoda-blueprint.png (the sheet) + pagoda_blender/pagoda.json (the numbers)
                                       │
-pagoda_blender/build.py  (Blueprint method: bkit.py, interior.py, setting.py)
+pagoda_blender/build.py  (blueprint skill: bkit.py, interior.py, setting.py)
         ──> Blender scene, about 6000 objects, Cycles stills in pagoda_blender/out/*.png
                                       │
 film.py / walk.py  ──> camera keys, render ──> PNG frames (f_0001.png ... / w_0001.png ...)
@@ -58,7 +60,7 @@ hud.py (parts counter) + tools/music.py + score.py (sound)  ──> ffmpeg ─�
 
 - **Claude Code** wrote and edited every script and ran Blender headless. It read the renders and contact sheets as
   images, found the faults and fixed them.
-- **Blueprint** (`pagoda_blender/SKILL.md`) is the method: one scene in code, stills checked against reference
+- **The blueprint skill** (`pagoda_blender/SKILL.md`, from Nyxera0x/blueprint) is the method: one scene in code, stills checked against reference
   pictures (`refs/`), and a film of the house building itself.
 - **Blender 5.3** renders headless with Cycles on the GPU (OptiX).
 - **ffmpeg** puts the counter over the frames, adds the sound and encodes the MP4.
