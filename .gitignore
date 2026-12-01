@@ -1,7 +1,8 @@
-# allowlist: only these paths go to the repo (not .env, HANDOFF.md, .ignore/, transcript.txt, rendered frames)
+# allowlist: only these paths go to the repo (not .env, .ignore/, transcript.txt, rendered frames)
 /*
 !/.gitignore
 !/README.md
+!/HANDOFF.md
 !/draw_pagoda.py
 !/pagoda-blueprint.png
 !/pagoda-brief.md
