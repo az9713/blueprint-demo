@@ -12,14 +12,13 @@ shoji, roof panels and furniture. Blender renders each film frame by frame, and 
 |---|---|---|
 | [`pagoda_film.mp4`](pagoda_blender/out/pagoda_film.mp4) | 37.0 s, 888 frames | The house builds itself on top of the blueprint sheet. A counter in the top left shows each part as it goes into place (5730 parts). Then the camera goes in through the garden window and rises through the 5 floors. Sound comes from `score.py`. |
 | [`pagoda_walk_v1.mp4`](pagoda_blender/out/pagoda_walk_v1.mp4) | 113.3 s, 2718 frames | A visitor's walk. The camera looks around floor 1, climbs the central spiral stair, and looks around each floor at 50°/s. It ends at the tea room window, which looks at the mountain. No sound. |
+| [`pagoda_walk.mp4`](pagoda_blender/out/pagoda_walk.mp4) | 200.75 s, 4818 frames | Walk film version 2. The user found the 50°/s turns of version 1 too fast and dizzying. So version 2 turns at 25°/s and starts outside, on the stone path to the front door. Then it follows the same route as version 1. No sound. |
 
-Both films are 1280x720 at 24 fps, rendered with Cycles at 24 samples. GitHub may not play an MP4 in the page.
+All films are 1280x720 at 24 fps, rendered with Cycles at 24 samples. GitHub may not play an MP4 in the page.
 If it does not, use "View raw" to download the file.
 
-**Walk film version 2 is still rendering.** The user found the 50°/s turns of version 1 too fast and dizzying. So
-version 2 turns at 25°/s and starts outside, on the stone path to the front door. It is 200.8 s long (4818 frames).
-It will be added to this repo when it is finished. `pagoda_blender/walk.py` in this commit is already the version 2
-code. To render version 1 again, set `TURN = 50.0` and remove the entry part.
+`pagoda_walk.mp4` is 98.2 MiB, near the GitHub limit of 100 MiB for one file. `pagoda_blender/walk.py` is the
+version 2 code. To render version 1 again, set `TURN = 50.0` and remove the entry part.
 
 ## Development journey
 
@@ -64,7 +63,8 @@ ffmpeg -framerate 24 -i pagoda_blender/out/walk/w_%04d.png -c:v libx264 -crf 18 
 ```
 
 Times on this computer, which has a GPU with 4 GB of memory: the first film took 8108.5 s (about 2.25 h) to render.
-Walk film version 1 took about 6 h, at about 7 s per frame.
+Walk film version 1 took about 6 h, at about 7 s per frame. Walk film version 2 took about 9 h 35 min for 4818
+frames (10:44 to 20:19), at about 7.2 s per frame.
 
 ## References
 
