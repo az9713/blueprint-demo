@@ -6,6 +6,12 @@ shoji, roof panels and furniture. Blender renders each film frame by frame, and 
 
 [![The pagoda house at sunset](pagoda_blender/out/hero.png)](pagoda_blender/out/pagoda_film.mp4)
 
+## The blueprint sheet
+
+Everything starts from this one sheet. `draw_pagoda.py` draws it, and the numbers on it are the house.
+
+[![The pagoda blueprint sheet](pagoda-blueprint.png)](pagoda-blueprint.png)
+
 ## The films
 
 **Play them in the browser: https://az9713.github.io/blueprint-demo/films.html** (compressed copies, 1.1 to 1.4 Mbit/s).
